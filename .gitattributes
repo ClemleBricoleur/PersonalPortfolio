@@ -1,0 +1,13 @@
+# Store and check out text files with LF endings on every OS,
+# whatever the local core.autocrlf setting (Prettier expects LF).
+* text=auto eol=lf
+
+# Binary files: never touch their bytes.
+*.pdf binary
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.webp binary
+*.avif binary
+*.ico binary
+*.woff2 binary
