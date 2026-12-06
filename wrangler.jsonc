@@ -29,7 +29,13 @@
   // Revisit with the domain: the workers.dev copy would duplicate the site for search engines.
   "workers_dev": true,
 
-  // Pull request previews on workers.dev. They are public, but sent with
-  // X-Robots-Tag: noindex, so search engines do not index them.
+  // Version URLs (one URL per uploaded version) and workers.dev Preview URLs.
   "preview_urls": true,
+
+  // Worker Previews, created by `wrangler preview` for every non-production branch.
+  // The command requires this block, even empty. Previews do not inherit production
+  // vars or bindings; there are none to override, while assets and compatibility_date
+  // still come from the top level. Previews are public, but workers.dev serves them
+  // with X-Robots-Tag: noindex, so search engines do not index them.
+  "previews": {},
 }
