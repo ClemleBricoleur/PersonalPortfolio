@@ -22,3 +22,8 @@ pnpm-debug.log*
 
 # jetbrains setting folder
 .idea/
+
+# private project notes, kept on the owner's machine only
+# (Prettier reads this file too, so it skips them as well)
+/CLAUDE.md
+/docs/PROJECT.md

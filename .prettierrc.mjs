@@ -1,7 +1,7 @@
 // @ts-check
 /** @type {import('prettier').Config} */
 export default {
-  // Same style as the code samples in docs/PROJECT.md.
+  // Single quotes and 100-column lines across the whole codebase.
   singleQuote: true,
   printWidth: 100,
   plugins: ['prettier-plugin-astro'],

@@ -1,5 +1,7 @@
 # Personal portfolio
 
+[![CI](https://github.com/ClemleBricoleur/PersonalPortfolio/actions/workflows/ci.yml/badge.svg)](https://github.com/ClemleBricoleur/PersonalPortfolio/actions/workflows/ci.yml)
+
 Bilingual (French / English) personal website: who I am, my internships, my projects, and the
 school trips that connect them on an interactive globe.
 
@@ -25,5 +27,3 @@ npm run dev
 | `npm run format`  | Format with Prettier (`format:check` in CI)    |
 | `npm run build`   | Build the static site to `dist/`               |
 | `npm run preview` | Serve `dist/` locally                          |
-
-Project specification and decision log (in French): [`docs/PROJECT.md`](docs/PROJECT.md).

@@ -23,6 +23,6 @@ export default defineConfig([
   astro.configs.recommended,
 
   // Accessibility rules adapted to Astro templates: missing alt, empty links,
-  // invalid ARIA… Powered by eslint-plugin-jsx-a11y-x (decision D10).
+  // invalid ARIA… Powered by eslint-plugin-jsx-a11y-x (supports ESLint 10).
   astro.configs['jsx-a11y-recommended'],
 ]);
