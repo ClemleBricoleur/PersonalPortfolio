@@ -1,0 +1,85 @@
+name: CI
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+# Least privilege: the GITHUB_TOKEN of this workflow can only read the repository.
+permissions:
+  contents: read
+
+# One run at a time per branch or PR. A new push to a PR cancels its outdated run;
+# runs on main are never cancelled, so every merged commit gets a status.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  # The local `astro telemetry disable` only applies to your machine, not to CI runners.
+  ASTRO_TELEMETRY_DISABLED: 1
+
+jobs:
+  # Job ids become the status check names required by the branch protection on main.
+  quality:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v7
+        with:
+          # Do not leave the token in .git/config for the following steps.
+          persist-credentials: false
+
+      - name: Set up Node.js from .nvmrc
+        uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          # Caches the npm download cache (~/.npm), keyed on package-lock.json.
+          cache: npm
+
+      # Installs exactly what package-lock.json says; fails if it is out of sync.
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Type-check (astro check)
+        run: npm run check
+
+      - name: Lint (ESLint)
+        run: npm run lint
+
+      - name: Check formatting (Prettier)
+        run: npm run format:check
+
+  # Runs in parallel with quality, on its own fresh virtual machine.
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Set up Node.js from .nvmrc
+        uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build the static site
+        run: npm run build
+
+      # Keeps dist/ so a later job (Lighthouse CI) can test the exact build.
+      - name: Upload dist/ as an artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: dist
+          path: dist/
+          if-no-files-found: error
+          # Short retention: the free plan only includes 500 MB of artifact storage.
+          retention-days: 7
