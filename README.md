@@ -19,11 +19,22 @@ npm run dev
 
 ## Scripts
 
-| Command           | Action                                         |
-| ----------------- | ---------------------------------------------- |
-| `npm run dev`     | Start the local dev server                     |
-| `npm run check`   | Type-check the project (`astro check`)         |
-| `npm run lint`    | Lint with ESLint (JS, TypeScript, Astro, a11y) |
-| `npm run format`  | Format with Prettier (`format:check` in CI)    |
-| `npm run build`   | Build the static site to `dist/`               |
-| `npm run preview` | Serve `dist/` locally                          |
+| Command              | Action                                                           |
+| -------------------- | ---------------------------------------------------------------- |
+| `npm run dev`        | Start the local dev server                                       |
+| `npm run check`      | Type-check the project (`astro check`)                           |
+| `npm run lint`       | Lint with ESLint (JS, TypeScript, Astro, a11y)                   |
+| `npm run format`     | Format with Prettier (`format:check` in CI)                      |
+| `npm run build`      | Build the static site to `dist/`                                 |
+| `npm run preview`    | Serve `dist/` locally                                            |
+| `npm run preview:cf` | Serve `dist/` locally with Cloudflare's routing (`wrangler dev`) |
+
+## Deployment
+
+The site is hosted on Cloudflare Workers as static assets, with no server code. The Worker is
+configured in [`wrangler.jsonc`](wrangler.jsonc).
+
+Cloudflare Workers Builds is connected to this repository:
+
+- every push to `main` builds the site and deploys it to production;
+- every other branch gets a preview URL, posted as a comment on its pull request.

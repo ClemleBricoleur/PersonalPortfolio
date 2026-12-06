@@ -1,0 +1,35 @@
+// Cloudflare Worker configuration, read by Wrangler (locally and in Workers Builds).
+// Docs: https://developers.cloudflare.com/workers/wrangler/configuration/
+{
+  // Autocompletion and validation in the editor.
+  "$schema": "./node_modules/wrangler/config-schema.json",
+
+  // Must match the Worker name in the Cloudflare dashboard, or Workers Builds fails.
+  "name": "portfolio",
+
+  // Freezes the Workers runtime behavior at this date. Bump it on purpose, never by accident.
+  "compatibility_date": "2026-12-06",
+
+  // Assets-only Worker: there is no "main" script. Cloudflare serves the static build
+  // directly, and requests that only hit static assets are not billed.
+  "assets": {
+    // Astro's build output.
+    "directory": "./dist",
+
+    // Unknown URLs get the nearest 404.html (here dist/404.html) with a 404 status.
+    "not_found_handling": "404-page",
+
+    // Cloudflare's default, written out because it must agree with Astro's
+    // trailingSlash: 'always'. Pages are built as folder/index.html, so /fr/projects
+    // redirects to /fr/projects/, which serves dist/fr/projects/index.html.
+    "html_handling": "auto-trailing-slash",
+  },
+
+  // Serve production on <name>.<subdomain>.workers.dev until a custom domain exists.
+  // Revisit with the domain: the workers.dev copy would duplicate the site for search engines.
+  "workers_dev": true,
+
+  // Pull request previews on workers.dev. They are public, but sent with
+  // X-Robots-Tag: noindex, so search engines do not index them.
+  "preview_urls": true,
+}
