@@ -5,6 +5,8 @@
 Bilingual (French / English) personal website: who I am, my internships, my projects, and the
 school trips that connect them on an interactive globe.
 
+**Live site:** <https://portfolio.belet-clement.workers.dev/>
+
 Static site built with [Astro](https://astro.build) and TypeScript, deployed on Cloudflare Workers.
 Content lives in Git as MDX and JSON: no database, no backend.
 
