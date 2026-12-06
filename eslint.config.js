@@ -8,7 +8,7 @@ import tseslint from 'typescript-eslint';
 // When two objects set the same rule for the same file, the lower one wins.
 export default defineConfig([
   // Generated output is never linted (node_modules/ is ignored by default).
-  globalIgnores(['dist/', '.astro/']),
+  globalIgnores(['dist/', '.astro/', '.wrangler/']),
 
   // Core JavaScript rules: no-unused-vars, no-undef, no-unreachable…
   js.configs.recommended,
