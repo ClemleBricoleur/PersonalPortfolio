@@ -1,0 +1,207 @@
+/*
+ * Global styles, imported once by the base layout.
+ *
+ * Cascade layers: this first statement fixes the priority order once and for
+ * all. A later layer always wins over an earlier one, whatever the selector
+ * specificity, so a simple class in "utilities" beats a complex selector in
+ * "base". Styles outside any layer win over every layer: that is the case of
+ * the <style> blocks in .astro components, so component styles never have to
+ * fight these global defaults.
+ * https://developer.mozilla.org/en-US/docs/Web/CSS/@layer
+ */
+@layer reset, base, layout, utilities;
+
+@import './tokens.css';
+
+/* Reset: remove browser inconsistencies, keep sensible defaults. */
+@layer reset {
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+  }
+
+  /* Spacing comes from our own styles, not from browser defaults.
+     <dialog> keeps its margin: it centers the modal. */
+  *:not(dialog) {
+    margin: 0;
+  }
+
+  html {
+    /* Stops mobile browsers from enlarging text in landscape mode. */
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+  }
+
+  body {
+    min-block-size: 100svh;
+  }
+
+  img,
+  picture,
+  video,
+  canvas,
+  svg {
+    display: block;
+    max-inline-size: 100%;
+  }
+
+  img,
+  video {
+    block-size: auto; /* keeps the ratio set by the width/height attributes */
+  }
+
+  input,
+  button,
+  textarea,
+  select {
+    font: inherit;
+    color: inherit;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  p {
+    overflow-wrap: break-word; /* long URLs or words never overflow on mobile */
+  }
+
+  /*
+   * Reduced motion: near-zero durations instead of "none", so that scripts
+   * waiting for transitionend or animationend still run. !important inverts
+   * the layer order (an !important in the first layer beats every other
+   * declaration), which makes this rule impossible to override by mistake.
+   */
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+/* Base: default look of plain HTML elements, built from the tokens. */
+@layer base {
+  html {
+    background-color: var(--color-bg);
+    color: var(--color-text);
+    font-family: var(--font-body);
+    line-height: var(--leading-normal);
+  }
+
+  body {
+    font-size: var(--step-0);
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-heading);
+    font-weight: var(--weight-heading);
+    line-height: var(--leading-tight);
+    text-wrap: balance; /* lines of similar length, no lone last word */
+  }
+
+  h1 {
+    font-size: var(--step-5);
+  }
+
+  h2 {
+    font-size: var(--step-3);
+  }
+
+  h3 {
+    font-size: var(--step-2);
+  }
+
+  h4 {
+    font-size: var(--step-1);
+  }
+
+  p,
+  li,
+  figcaption {
+    text-wrap: pretty; /* avoids a single word on the last line */
+  }
+
+  strong,
+  b {
+    font-weight: var(--weight-bold);
+  }
+
+  a {
+    color: var(--color-accent);
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.2em;
+    transition:
+      color var(--duration-fast) var(--ease-out),
+      text-decoration-thickness var(--duration-fast) var(--ease-out);
+  }
+
+  a:hover {
+    color: var(--color-accent-hover);
+    text-decoration-thickness: 2px;
+  }
+
+  /*
+   * Focus ring for keyboard users only: :focus-visible is not triggered by a
+   * mouse click. Never remove it without a visible replacement (WCAG 2.4.7).
+   */
+  :focus-visible {
+    outline: 2px solid var(--color-focus);
+    outline-offset: 2px;
+  }
+
+  ::selection {
+    background-color: var(--color-selection);
+    color: var(--color-text);
+  }
+
+  code,
+  kbd,
+  samp,
+  pre {
+    font-family: var(--font-mono);
+    font-size: 0.9em;
+  }
+
+  hr {
+    border: none;
+    border-block-start: 1px solid var(--color-border);
+  }
+}
+
+/* Layout: reusable page structure. */
+@layer layout {
+  /* Centered column: never wider than --content-max, never touching the
+     screen edges (a --gutter on each side). */
+  .container {
+    inline-size: min(100% - 2 * var(--gutter), var(--content-max));
+    margin-inline: auto;
+  }
+
+  /* Vertical rhythm between siblings: every child but the first gets a top
+     margin. Set --flow-space on the container to change the gap. */
+  .flow > * + * {
+    margin-block-start: var(--flow-space, 1em);
+  }
+}
+
+/* Utilities: single-purpose classes, highest priority among the layers. */
+@layer utilities {
+  /* Hidden on screen, still read by screen readers. */
+  .visually-hidden {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
