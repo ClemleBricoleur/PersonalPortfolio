@@ -1,0 +1,105 @@
+/*
+ * Design tokens: the single source of truth for colors, type, spacing, radii,
+ * shadows and motion. Components never hard-code these values; they read
+ * var(--token), so the whole theme changes from this one file.
+ *
+ * Tokens are named after their role (--color-accent), not their value
+ * (--orange): a component asks for "the accent", whatever color it is today.
+ */
+
+:root {
+  /*
+   * Theme. "light dark" tells the browser that the page supports both
+   * schemes: it then follows the OS setting (prefers-color-scheme), styles
+   * its own UI (scrollbars, form controls) to match, and resolves every
+   * light-dark(<light>, <dark>) below. A manual toggle later only has to set
+   * color-scheme to "light" or "dark" on <html>.
+   */
+  color-scheme: light dark;
+
+  /*
+   * Colors, in OKLCH: oklch(lightness chroma hue). Unlike hex or HSL, equal
+   * lightness steps look equally bright to the eye, which makes contrast
+   * predictable. Measured WCAG 2 contrast ratios are noted for text colors
+   * (minimum 4.5:1 for normal text).
+   */
+  --color-bg: light-dark(oklch(98.5% 0.003 250), oklch(18% 0.025 260));
+  --color-surface: light-dark(oklch(96% 0.006 250), oklch(22.5% 0.028 260));
+  --color-text: light-dark(oklch(23% 0.02 260), oklch(94% 0.008 250)); /* 16.2 / 15.8 on bg */
+  --color-text-muted: light-dark(oklch(47% 0.02 260), oklch(76% 0.015 260)); /* 6.5 / 8.8 */
+  --color-border: light-dark(oklch(87% 0.01 250), oklch(36% 0.025 260)); /* decorative only */
+  --color-accent: light-dark(oklch(53% 0.15 40), oklch(76% 0.13 45)); /* 5.4 / 8.4 */
+  --color-accent-hover: light-dark(oklch(46% 0.14 40), oklch(82% 0.1 45)); /* 7.3 / 10.4 */
+  --color-on-accent: var(--color-bg); /* label on an accent fill: same ratios as the accent */
+  --color-focus: var(--color-accent); /* focus ring: 5.4 / 8.4, above the 3:1 required */
+  /* Selected text background; the text on it keeps 12.4 / 9.4. */
+  --color-selection: light-dark(oklch(90% 0.05 40), oklch(36% 0.08 45));
+
+  /*
+   * Typography. --font-fraunces and --font-atkinson are defined by the
+   * <Font /> component (Astro Fonts API, see astro.config.mjs); they include
+   * metric-adjusted fallbacks that limit layout shift while fonts load.
+   */
+  --font-heading: var(--font-fraunces);
+  --font-body: var(--font-atkinson);
+  --font-mono:
+    ui-monospace, 'Cascadia Code', 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace;
+
+  --weight-regular: 400;
+  --weight-bold: 700;
+  --weight-heading: 600; /* the only Fraunces weight we download */
+
+  /*
+   * Fluid modular scale (method: https://utopia.fyi/type/calculator/).
+   * From 360px to 1440px wide, the body grows from 16px to 18px and the ratio
+   * between steps from 1.2 to 1.25. clamp(min, preferred, max) keeps each
+   * size between its bounds; the rem parts follow the user's font-size
+   * setting, so text still scales with browser zoom.
+   */
+  --step--1: clamp(0.8333rem, 0.8111rem + 0.099vw, 0.9rem); /* 13.3 → 14.4px */
+  --step-0: clamp(1rem, 0.9583rem + 0.185vw, 1.125rem); /* 16 → 18px */
+  --step-1: clamp(1.2rem, 1.1312rem + 0.306vw, 1.4063rem); /* 19.2 → 22.5px */
+  --step-2: clamp(1.44rem, 1.3341rem + 0.471vw, 1.7578rem); /* 23 → 28.1px */
+  --step-3: clamp(1.728rem, 1.5716rem + 0.695vw, 2.1973rem); /* 27.6 → 35.2px */
+  --step-4: clamp(2.0736rem, 1.8493rem + 0.997vw, 2.7466rem); /* 33.2 → 43.9px */
+  --step-5: clamp(2.4883rem, 2.1734rem + 1.4vw, 3.4332rem); /* 39.8 → 54.9px */
+
+  --leading-tight: 1.15; /* headings */
+  --leading-snug: 1.35; /* short UI text */
+  --leading-normal: 1.6; /* prose */
+  --measure: 65ch; /* comfortable line length: 60 to 75 characters */
+
+  /* Spacing: a 4px base grid. --space-N = N × 4px. */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-12: 3rem;
+  --space-16: 4rem;
+  --space-24: 6rem;
+  --space-section: clamp(3rem, 2rem + 4.444vw, 6rem); /* 48 → 96px between page sections */
+
+  /* Layout */
+  --content-max: 72rem; /* 1152px */
+  --gutter: clamp(1rem, 0.6667rem + 1.481vw, 2rem); /* 16 → 32px side margins */
+
+  /* Radii */
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-full: 999px;
+
+  /* Shadows: barely visible on a dark background, so darker in dark mode. */
+  --shadow-color: light-dark(oklch(23% 0.02 260 / 0.1), oklch(0% 0 0 / 0.45));
+  --shadow-sm: 0 1px 2px var(--shadow-color);
+  --shadow-md: 0 2px 4px -2px var(--shadow-color), 0 6px 16px -4px var(--shadow-color);
+
+  /* Motion: short and soft. Disabled by prefers-reduced-motion (global.css). */
+  --duration-fast: 150ms;
+  --duration-base: 250ms;
+  --duration-slow: 300ms;
+  --ease-out: cubic-bezier(0.2, 0, 0, 1);
+  --ease-in-out: cubic-bezier(0.4, 0, 0.2, 1);
+}

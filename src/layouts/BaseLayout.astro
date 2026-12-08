@@ -1,0 +1,53 @@
+---
+// Base layout: the HTML shell shared by every page (head, fonts, global styles).
+// A page passes its own content between <BaseLayout> and </BaseLayout>; Astro
+// renders it where <slot /> stands.
+// The i18n step adds the header, footer, skip link and hreflang links.
+import { Font } from 'astro:assets';
+// Imported once here, so every page gets the tokens and the global styles.
+// Astro bundles this file and injects it in <head> (inlined when small).
+import '../styles/global.css';
+
+interface Props {
+  /** Page language. Temporary type: replaced by `Lang` from src/i18n/ui.ts at the i18n step. */
+  lang: 'fr' | 'en';
+  /** Shown in the browser tab and in search results. */
+  title: string;
+  /** Summary shown under the title in search results. */
+  description: string;
+}
+
+const { lang, title, description } = Astro.props;
+---
+
+<!doctype html>
+<html lang={lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" href="/favicon.ico" />
+    <meta name="generator" content={Astro.generator} />
+
+    {/* Lets the browser paint the right background before it has parsed the CSS. */}
+    <meta name="color-scheme" content="light dark" />
+    {/* Color of the browser UI on mobile. A <meta> cannot read CSS variables:
+         keep these values in sync with --color-bg in tokens.css. */}
+    <meta name="theme-color" content="#f9fafc" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0b121d" media="(prefers-color-scheme: dark)" />
+
+    {/* Self-hosted fonts declared in astro.config.mjs. Each <Font /> inlines its
+         @font-face rules and its CSS variable. Only the faces visible on first
+         paint are preloaded: a preload competes with other critical requests. */}
+    <Font cssVariable="--font-fraunces" preload />
+    <Font cssVariable="--font-atkinson" preload={[{ weight: 400, style: 'normal' }]} />
+  </head>
+  <body>
+    {/* One <main> per page, in the layout: pages only provide what goes inside. */}
+    <main>
+      <slot />
+    </main>
+  </body>
+</html>
