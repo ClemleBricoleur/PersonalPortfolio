@@ -33,8 +33,9 @@ npm run dev
 
 ## Deployment
 
-The site is hosted on Cloudflare Workers as static assets, with no server code. The Worker is
-configured in [`wrangler.jsonc`](wrangler.jsonc).
+The site is hosted on Cloudflare Workers, configured in [`wrangler.jsonc`](wrangler.jsonc). Pages
+are static files served as is. A small script, [`worker/index.ts`](worker/index.ts), only runs
+for the site root: it redirects `/` to `/fr/` or `/en/` based on the browser's language.
 
 Cloudflare Workers Builds is connected to this repository:
 

@@ -2,22 +2,55 @@
 // Base layout: the HTML shell shared by every page (head, fonts, global styles).
 // A page passes its own content between <BaseLayout> and </BaseLayout>; Astro
 // renders it where <slot /> stands.
-// The i18n step adds the header, footer, skip link and hreflang links.
+// The header, footer and skip link come in the next step.
 import { Font } from 'astro:assets';
+import { localizePath } from '../i18n/paths';
+import { defaultLang, langs, type Lang } from '../i18n/ui';
 // Imported once here, so every page gets the tokens and the global styles.
 // Astro bundles this file and injects it in <head> (inlined when small).
 import '../styles/global.css';
 
 interface Props {
-  /** Page language. Temporary type: replaced by `Lang` from src/i18n/ui.ts at the i18n step. */
-  lang: 'fr' | 'en';
+  /** Page language: sets <html lang>, which screen readers and translators rely on. */
+  lang: Lang;
   /** Shown in the browser tab and in search results. */
   title: string;
   /** Summary shown under the title in search results. */
   description: string;
+  /**
+   * Whether the page exists once per language (/fr/… and /en/…). Defaults to
+   * true. The 404 page passes false: a single bilingual page, with no
+   * canonical URL and no language versions to announce.
+   */
+  localized?: boolean;
 }
 
-const { lang, title, description } = Astro.props;
+const { lang, title, description, localized = true } = Astro.props;
+
+// Absolute URLs built from `site` (astro.config.mjs): search engines ignore
+// relative ones in canonical and hreflang links.
+const toAbsolute = (path: string) => new URL(path, Astro.site).href;
+
+// Canonical: the one official URL of this page, so that variants (query
+// string, workers.dev copy…) are not indexed as duplicates.
+const canonical = localized ? toAbsolute(Astro.url.pathname) : undefined;
+
+// hreflang: every language version of this page, the current one included.
+// x-default is the version for visitors whose language we do not offer: the
+// French one, like the redirect of "/" when no language matches.
+// https://developers.google.com/search/docs/specialty/international/localized-versions
+const alternates = localized
+  ? [
+      ...langs.map((code) => ({
+        hreflang: code,
+        href: toAbsolute(localizePath(Astro.url.pathname, code)),
+      })),
+      {
+        hreflang: 'x-default',
+        href: toAbsolute(localizePath(Astro.url.pathname, defaultLang)),
+      },
+    ]
+  : [];
 ---
 
 <!doctype html>
@@ -27,6 +60,10 @@ const { lang, title, description } = Astro.props;
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
     <meta name="description" content={description} />
+    {canonical && <link rel="canonical" href={canonical} />}
+    {alternates.map(({ hreflang, href }) => (
+      <link rel="alternate" hreflang={hreflang} href={href} />
+    ))}
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="icon" href="/favicon.ico" />
     <meta name="generator" content={Astro.generator} />

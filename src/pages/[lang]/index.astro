@@ -1,0 +1,46 @@
+---
+// Home page, built once per language: /fr/ and /en/.
+// The [lang] folder name is a route parameter. In a static build, Astro must
+// know every value at build time: getStaticPaths() lists them.
+// https://docs.astro.build/en/guides/routing/#dynamic-routes
+// Temporary content (name and title) until the hero step.
+import type { InferGetStaticPropsType } from 'astro';
+import { site } from '../../config/site';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getLangStaticPaths } from '../../i18n/paths';
+import { useTranslations } from '../../i18n/ui';
+
+export const getStaticPaths = getLangStaticPaths;
+
+// The props type is read from getStaticPaths(): `lang` is a `Lang`, not a string.
+type Props = InferGetStaticPropsType<typeof getStaticPaths>;
+
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+---
+
+<BaseLayout
+  lang={lang}
+  title={`${site.name} · ${t('site.title')}`}
+  description={t('home.description')}
+>
+  <div class="container flow">
+    <h1>{site.name}</h1>
+    <p class="lead">{t('site.title')}</p>
+  </div>
+</BaseLayout>
+
+<style>
+  /* Scoped styles: Astro adds a unique attribute to this page's elements, so
+     these rules cannot leak to other pages. They are outside any cascade layer,
+     so they win over global.css. */
+  .container {
+    padding-block: var(--space-section);
+  }
+
+  .lead {
+    --flow-space: var(--space-2);
+    font-size: var(--step-1);
+    color: var(--color-text-muted);
+  }
+</style>
