@@ -179,6 +179,18 @@
 
 /* Layout: reusable page structure. */
 @layer layout {
+  /* Page frame: header, main, footer in a column. <main> takes the free
+     height, so on a short page the footer still sits at the bottom of the
+     screen (body is at least 100svh tall, see the reset). */
+  body {
+    display: flex;
+    flex-direction: column;
+  }
+
+  main {
+    flex-grow: 1;
+  }
+
   /* Centered column: never wider than --content-max, never touching the
      screen edges (a --gutter on each side). */
   .container {

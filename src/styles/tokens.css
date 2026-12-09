@@ -83,6 +83,7 @@
 
   /* Layout */
   --content-max: 72rem; /* 1152px */
+  --size-touch: 2.75rem; /* 44px: comfortable touch target (WCAG 2.2 asks for 24px at least) */
   --gutter: clamp(1rem, 0.6667rem + 1.481vw, 2rem); /* 16 → 32px side margins */
 
   /* Radii */

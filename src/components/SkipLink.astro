@@ -1,0 +1,42 @@
+---
+// Skip link: the first element reached with the Tab key. Keyboard and screen
+// reader users jump over the header straight to the page content, instead of
+// tabbing through every header link on every page (WCAG 2.4.1, Bypass Blocks).
+// https://www.w3.org/WAI/WCAG22/Understanding/bypass-blocks
+// It waits above the screen and slides in when it receives focus.
+import { useTranslations, type Lang } from '../i18n/ui';
+
+interface Props {
+  lang: Lang;
+}
+
+const t = useTranslations(Astro.props.lang);
+---
+
+{/* #main must match the id of <main> in BaseLayout. */}
+<a class="skip-link" href="#main">
+  {t('skipLink.label')}
+</a>
+
+<style>
+  .skip-link {
+    position: absolute;
+    inset-block-start: var(--space-2);
+    inset-inline-start: var(--space-2);
+    z-index: 10;
+    padding: var(--space-2) var(--space-4);
+    border-radius: var(--radius-md);
+    background-color: var(--color-accent);
+    color: var(--color-on-accent);
+    font-weight: var(--weight-bold);
+    text-decoration: none;
+    /* Its own height plus a margin: fully above the top edge of the screen. */
+    transform: translateY(calc(-100% - var(--space-4)));
+    transition: transform var(--duration-fast) var(--ease-out);
+  }
+
+  /* :focus rather than :focus-visible: the link must show for every kind of focus. */
+  .skip-link:focus {
+    transform: none;
+  }
+</style>

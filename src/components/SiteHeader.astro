@@ -1,0 +1,68 @@
+---
+// Site header: the name, which leads back to the home page, and the language
+// switcher. As a direct child of <body>, <header> is the "banner" landmark:
+// screen reader users can jump between landmarks (banner, main, contentinfo).
+// https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/header
+// Section links (projects, internships…) join it as their pages are built,
+// so production never links to a page that does not exist yet.
+import { getRelativeLocaleUrl } from 'astro:i18n';
+import { site } from '../config/site';
+import type { Lang } from '../i18n/ui';
+import LanguageSwitcher from './LanguageSwitcher.astro';
+
+interface Props {
+  lang: Lang;
+  /** False on pages that exist in a single version (the bilingual 404). */
+  showLanguageSwitcher: boolean;
+}
+
+const { lang, showLanguageSwitcher } = Astro.props;
+
+const homeHref = getRelativeLocaleUrl(lang);
+// aria-current="page" tells screen readers that a link leads to the page they
+// are already on. https://developer.mozilla.org/en-US/docs/Web/Accessibility/ARIA/Reference/Attributes/aria-current
+const isHome = Astro.url.pathname === homeHref;
+---
+
+<header class="site-header">
+  <div class="container inner">
+    <a class="site-name" href={homeHref} aria-current={isHome ? 'page' : undefined}>
+      {site.name}
+    </a>
+    {showLanguageSwitcher && <LanguageSwitcher lang={lang} />}
+  </div>
+</header>
+
+<style>
+  /* Not sticky on purpose: on a phone, a fixed header takes screen height
+     from the content on every page. To revisit if pages grow long. */
+  .site-header {
+    border-block-end: 1px solid var(--color-border);
+  }
+
+  .inner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2) var(--space-4);
+    /* Same height with or without the language switcher (the 404 has none),
+       so the header does not jump from one page to the next. */
+    min-block-size: calc(var(--size-touch) + 2 * var(--space-3));
+    padding-block: var(--space-3);
+  }
+
+  /* The name as a wordmark: heading typeface, text color, no underline. */
+  .site-name {
+    font-family: var(--font-heading);
+    font-size: var(--step-1);
+    font-weight: var(--weight-heading);
+    line-height: var(--leading-tight);
+    color: var(--color-text);
+    text-decoration: none;
+  }
+
+  .site-name:hover {
+    color: var(--color-accent);
+  }
+</style>

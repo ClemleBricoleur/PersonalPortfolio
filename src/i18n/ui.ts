@@ -29,6 +29,8 @@ const fr = {
   'notFound.title': 'Page introuvable',
   'notFound.text': "Cette page n'existe pas ou a été déplacée.",
   'notFound.backHome': "Retour à l'accueil",
+  'skipLink.label': 'Aller au contenu',
+  'footer.sourceCode': 'Code source du site',
 } as const;
 
 export type UiKey = keyof typeof fr;
@@ -42,6 +44,8 @@ const en: Record<UiKey, string> = {
   'notFound.title': 'Page not found',
   'notFound.text': 'This page does not exist or has moved.',
   'notFound.backHome': 'Back to the home page',
+  'skipLink.label': 'Skip to content',
+  'footer.sourceCode': 'Source code of this site',
 };
 
 // `satisfies` checks that every language has its strings, without widening the type.
