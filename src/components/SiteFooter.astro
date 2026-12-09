@@ -1,0 +1,71 @@
+---
+// Site footer: identity, public profiles and the source code of the site.
+// As a direct child of <body>, <footer> is the "contentinfo" landmark.
+// Secondary information: smaller, muted text, so it never competes with the content.
+import { site } from '../config/site';
+import { useTranslations, type Lang } from '../i18n/ui';
+
+interface Props {
+  lang: Lang;
+}
+
+const t = useTranslations(Astro.props.lang);
+
+// Year of the build: the site is rebuilt on every deploy.
+const year = new Date().getFullYear();
+---
+
+<footer class="site-footer">
+  <div class="container inner">
+    <p>
+      © {year} {site.name}
+    </p>
+    {/* rel="me": the linked profile belongs to the person this site is about. */}
+    <ul class="links">
+      <li>
+        <a href={site.links.linkedin} rel="me">
+          LinkedIn
+        </a>
+      </li>
+      <li>
+        <a href={site.links.github} rel="me">
+          GitHub
+        </a>
+      </li>
+      <li>
+        <a href={site.links.sourceCode}>{t('footer.sourceCode')}</a>
+      </li>
+    </ul>
+  </div>
+</footer>
+
+<style>
+  .site-footer {
+    border-block-start: 1px solid var(--color-border);
+    color: var(--color-text-muted);
+    font-size: var(--step--1);
+  }
+
+  .inner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-4) var(--space-8);
+    padding-block: var(--space-8);
+  }
+
+  .links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2) var(--space-6);
+    padding: 0;
+    list-style: none;
+  }
+
+  /* Taller hit area for fingers, without changing the look. */
+  .links a {
+    display: inline-block;
+    padding-block: var(--space-2);
+  }
+</style>

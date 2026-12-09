@@ -1,0 +1,59 @@
+---
+// Link to the same page in the other language. Slugs are shared, so only the
+// language prefix changes: /fr/projects/acme/ ↔ /en/projects/acme/.
+// Each language is named in its own language ("English", "Français"), so a
+// visitor finds theirs even when they cannot read the current page. No flags:
+// a flag stands for a country, not a language.
+import { localizePath } from '../i18n/paths';
+import { languageNames, langs, type Lang } from '../i18n/ui';
+
+interface Props {
+  /** Language of the current page. */
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+
+// Every language but the current one: a single link while the site has two.
+const targets = langs
+  .filter((code) => code !== lang)
+  .map((code) => ({
+    code,
+    name: languageNames[code],
+    href: localizePath(Astro.url.pathname, code),
+  }));
+---
+
+{/*
+  lang: screen readers switch voice to pronounce the name correctly (WCAG 3.1.2).
+  hreflang: tells browsers and search engines the language of the target page.
+*/}
+{targets.map(({ code, name, href }) => (
+  <a class="language-link" href={href} lang={code} hreflang={code}>
+    {name}
+  </a>
+))}
+
+<style>
+  .language-link {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: var(--size-touch);
+    padding-inline: var(--space-4);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-full);
+    color: var(--color-text);
+    font-size: var(--step--1);
+    font-weight: var(--weight-bold);
+    line-height: var(--leading-snug);
+    text-decoration: none;
+    transition:
+      color var(--duration-fast) var(--ease-out),
+      border-color var(--duration-fast) var(--ease-out);
+  }
+
+  .language-link:hover {
+    border-color: currentcolor;
+    color: var(--color-accent);
+  }
+</style>
