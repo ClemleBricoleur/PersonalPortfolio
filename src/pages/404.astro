@@ -1,22 +1,34 @@
 ---
-// Temporary placeholder: replaced by the localized 404 page at the i18n step.
-// Built to dist/404.html, which Cloudflare serves for unknown URLs (see wrangler.jsonc).
+// One bilingual 404 page, built to dist/404.html. Cloudflare serves it for
+// unknown URLs (not_found_handling in wrangler.jsonc). We cannot know which
+// language the visitor wanted, so the page speaks both, each part tagged with
+// its own `lang` for screen readers.
+import { getRelativeLocaleUrl } from 'astro:i18n';
 import BaseLayout from '../layouts/BaseLayout.astro';
+import { useTranslations } from '../i18n/ui';
+
+const fr = useTranslations('fr');
+const en = useTranslations('en');
 ---
 
 <BaseLayout
   lang="fr"
-  title="Page introuvable · Page not found"
-  description="Cette page n'existe pas. This page does not exist."
+  title={`${fr('notFound.title')} · ${en('notFound.title')}`}
+  description={`${fr('notFound.text')} ${en('notFound.text')}`}
+  localized={false}
 >
   <div class="container flow">
     <h1>
-      Page introuvable <span lang="en">· Page not found</span>
+      {fr('notFound.title')} <span lang="en">· {en('notFound.title')}</span>
     </h1>
+    {/* {' '} keeps the space: compressHTML 'jsx' drops a line break before a tag. */}
     <p>
-      <a href="/">Retour à l'accueil</a> ·{' '}
-      <a href="/" lang="en">
-        Back to the home page
+      {fr('notFound.text')} <a href={getRelativeLocaleUrl('fr')}>{fr('notFound.backHome')}</a>
+    </p>
+    <p lang="en">
+      {en('notFound.text')}{' '}
+      <a href={getRelativeLocaleUrl('en')} hreflang="en">
+        {en('notFound.backHome')}
       </a>
     </p>
   </div>

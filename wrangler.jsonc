@@ -10,13 +10,26 @@
   // Freezes the Workers runtime behavior at this date. Bump it on purpose, never by accident.
   "compatibility_date": "2026-12-06",
 
-  // Assets-only Worker: there is no "main" script. Cloudflare serves the static build
-  // directly, and requests that only hit static assets are not billed.
+  // A small script for the site root only: it reads the visitor's language and
+  // redirects "/" to /fr/ or /en/. Wrangler bundles it at deploy time.
+  "main": "./worker/index.ts",
+
+  // Cloudflare serves the static build directly. Requests that only hit static
+  // assets are free and do not run the script; the others count towards the
+  // Workers Free plan (100,000 requests a day).
   "assets": {
     // Astro's build output.
     "directory": "./dist",
 
+    // Lets the script hand a request back to the static files: env.ASSETS.fetch().
+    "binding": "ASSETS",
+
+    // Run the script before looking for a file, for the root only. Without it,
+    // dist/index.html (the local fallback redirect written by Astro) would win.
+    "run_worker_first": ["/"],
+
     // Unknown URLs get the nearest 404.html (here dist/404.html) with a 404 status.
+    // With a script, they reach it first; it passes them on to ASSETS, which applies this.
     "not_found_handling": "404-page",
 
     // Cloudflare's default, written out because it must agree with Astro's

@@ -3,6 +3,36 @@ import { defineConfig, fontProviders } from 'astro/config';
 
 // https://astro.build/config
 export default defineConfig({
+  // Public address of the site. Astro needs it to build absolute URLs
+  // (canonical and hreflang links, later the sitemap). Change it when the
+  // custom domain is live.
+  site: 'https://portfolio.belet-clement.workers.dev',
+
+  // Languages of the site. Astro does not translate anything: this block gives
+  // us Astro.currentLocale and the URL helpers of `astro:i18n`
+  // (getRelativeLocaleUrl…), which follow `trailingSlash` below.
+  // prefixDefaultLocale: French pages live under /fr/ too, never at the root.
+  // Keep `locales` in sync with `langs` in src/i18n/ui.ts: getRelativeLocaleUrl
+  // throws at build time for a language missing here.
+  // https://docs.astro.build/en/guides/internationalization/
+  i18n: {
+    locales: ['fr', 'en'],
+    defaultLocale: 'fr',
+    routing: { prefixDefaultLocale: true },
+  },
+
+  // Local fallback only. In production, the Worker in worker/index.ts answers
+  // "/" first (run_worker_first in wrangler.jsonc) and picks the visitor's
+  // language. `astro dev` and `astro preview` do not run that Worker, so this
+  // redirect sends "/" to the French home page there. A static site cannot
+  // send a real HTTP redirect: Astro writes dist/index.html with a
+  // <meta http-equiv="refresh">. The default status (301) gives it no delay,
+  // where a 302 would add 2 seconds.
+  // https://docs.astro.build/en/guides/routing/#configured-redirects
+  redirects: {
+    '/': '/fr/',
+  },
+
   // Every page URL ends with a slash (/fr/projects/). This matches the default
   // build.format 'directory' (dist/fr/projects/index.html) and the html_handling
   // set in wrangler.jsonc. The dev server shows a warning for links without it.
