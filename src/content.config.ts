@@ -22,17 +22,29 @@ import type { Lang } from './i18n/ui';
 // ---------------------------------------------------------------------------
 // Reusable pieces
 // ---------------------------------------------------------------------------
+//
+// Every object in this file is a z.strictObject: a key that the schema does
+// not know fails the build. A plain z.object drops unknown keys without a
+// word, so a typo such as "enDate" for "endDate" would silently turn an
+// entry into "ongoing". https://zod.dev/api (section "Objects")
 
 /** Text that cannot be empty or blank: trim() runs before min(1). */
 const text = z.string().trim().min(1);
 
 /**
+ * The only form allowed for an id, because ids become URL segments
+ * (/fr/places/le-mans/): lowercase ASCII words joined by hyphens.
+ */
+const kebabCase = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+
+/**
  * The same text in every language of the site. `satisfies` checks the schema
  * against `Lang` without widening its type: adding a language to src/i18n/ui.ts
  * breaks compilation here until the schema has it, then every content file
- * missing that language fails the build.
+ * missing that language fails the build. Strict: a language the site does not
+ * offer yet ("es") is refused rather than silently dropped.
  */
-const localized = z.object({ fr: text, en: text }) satisfies z.ZodType<Record<Lang, string>>;
+const localized = z.strictObject({ fr: text, en: text }) satisfies z.ZodType<Record<Lang, string>>;
 
 /**
  * A month, written "2022-04" in JSON: the résumé gives no exact days.
@@ -70,7 +82,7 @@ const endsAfterStart = z.refine<{ startDate: Date; endDate?: Date | undefined }>
  */
 function folderId({ entry }: { entry: string }): string {
   const id = entry.replace(/\/meta\.json$/, '');
-  if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(id)) {
+  if (!kebabCase.test(id)) {
     throw new Error(`Content folder "${id}" must be kebab-case ASCII: it becomes a URL.`);
   }
   return id;
@@ -83,7 +95,13 @@ function folderId({ entry }: { entry: string }): string {
 /** Every place on the globe, in one JSON array; each object has a unique `id`. */
 const locations = defineCollection({
   loader: file('src/content/locations.json'),
-  schema: z.object({
+  schema: z.strictObject({
+    // The file() loader hands each object to the schema whole, `id` included,
+    // so a strict schema must declare it. It becomes a URL segment, hence the
+    // same rule as the content folders.
+    id: z.string().regex(kebabCase, {
+      error: 'Expected a kebab-case ASCII id, e.g. "le-mans": it becomes a URL',
+    }),
     name: localized,
     country: localized,
     // Bounds catch a swapped or mistyped coordinate.
@@ -99,7 +117,7 @@ const education = defineCollection({
   // and lets astro:assets optimize the picture at build time.
   schema: ({ image }) =>
     z
-      .object({
+      .strictObject({
         /** Proper noun, written the same in both languages. */
         school: text,
         /** What was studied there: the degree, or the exchange term. */
@@ -108,8 +126,8 @@ const education = defineCollection({
         location: reference('locations'),
         startDate: month,
         endDate: month.optional(),
-        cover: z.object({ src: image(), alt: localized }).optional(),
-        gallery: z.array(z.object({ src: image(), alt: localized })).default([]),
+        cover: z.strictObject({ src: image(), alt: localized }).optional(),
+        gallery: z.array(z.strictObject({ src: image(), alt: localized })).default([]),
       })
       .check(endsAfterStart),
 });
@@ -118,7 +136,7 @@ const internships = defineCollection({
   loader: glob({ pattern: '*/meta.json', base: './src/content/internships', generateId: folderId }),
   schema: ({ image }) =>
     z
-      .object({
+      .strictObject({
         company: text,
         role: localized,
         summary: localized,
@@ -139,14 +157,14 @@ const projects = defineCollection({
   loader: glob({ pattern: '*/meta.json', base: './src/content/projects', generateId: folderId }),
   schema: ({ image }) =>
     z
-      .object({
+      .strictObject({
         title: localized,
         summary: localized,
         education: reference('education'),
         startDate: month,
         endDate: month.optional(),
         stack: z.array(text).min(1),
-        cover: z.object({ src: image(), alt: localized }).optional(),
+        cover: z.strictObject({ src: image(), alt: localized }).optional(),
         repo: httpsUrl.optional(),
         /** Where to see the result live (website, store page…). */
         url: httpsUrl.optional(),
