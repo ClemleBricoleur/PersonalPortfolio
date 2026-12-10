@@ -1,0 +1,13 @@
+{
+  "company": "Giro",
+  "role": { "fr": "Développeur back-end", "en": "Back-End Developer" },
+  "summary": {
+    "fr": "Nouvelles fonctionnalités d'observabilité pour le suivi des serveurs et automatisation de leur configuration, après une analyse d'écart des processus existants.",
+    "en": "New observability features for server monitoring and automated server configuration, following a gap analysis of existing processes."
+  },
+  "education": "ets-montreal",
+  "location": "montreal",
+  "startDate": "2023-09",
+  "endDate": "2023-12",
+  "stack": ["C++", "C#"]
+}

@@ -1,8 +1,15 @@
 // @ts-check
+import mdx from '@astrojs/mdx';
 import { defineConfig, fontProviders } from 'astro/config';
 
 // https://astro.build/config
 export default defineConfig({
+  // MDX: Markdown that can embed components. The long texts of the content
+  // collections (src/content/**/fr.mdx, en.mdx) are compiled to HTML at build
+  // time, so it ships no JavaScript to visitors.
+  // https://docs.astro.build/en/guides/integrations-guide/mdx/
+  integrations: [mdx()],
+
   // Public address of the site. Astro needs it to build absolute URLs
   // (canonical and hreflang links, later the sitemap). Change it when the
   // custom domain is live.

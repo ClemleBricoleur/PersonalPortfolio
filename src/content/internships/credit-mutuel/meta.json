@@ -1,0 +1,13 @@
+{
+  "company": "Crédit Mutuel",
+  "role": { "fr": "Analyste développeur", "en": "Analyst Developer" },
+  "summary": {
+    "fr": "Contribution à l'ajout d'un espace assuré dans une application .NET : maquettes réalisées avec l'outil interne de l'entreprise, puis développement de ma partie du site.",
+    "en": "Contributed to a new policyholder area in a .NET application: mockups built with the company's in-house tool, then development of my part of the site."
+  },
+  "education": "iut-nantes",
+  "location": "nantes",
+  "startDate": "2022-04",
+  "endDate": "2022-06",
+  "stack": [".NET"]
+}

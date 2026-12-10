@@ -3,12 +3,13 @@
 [![CI](https://github.com/ClemleBricoleur/PersonalPortfolio/actions/workflows/ci.yml/badge.svg)](https://github.com/ClemleBricoleur/PersonalPortfolio/actions/workflows/ci.yml)
 
 Bilingual (French / English) personal website: who I am, my internships, my projects, and the
-school trips that connect them on an interactive globe.
+schools that connect them on an interactive globe, from Le Mans to Montreal and Ansan.
 
 **Live site:** <https://portfolio.belet-clement.workers.dev/>
 
 Static site built with [Astro](https://astro.build) and TypeScript, deployed on Cloudflare Workers.
-Content lives in Git as MDX and JSON: no database, no backend.
+Content lives in Git as MDX and JSON, validated at build time by the Zod schemas of
+[`src/content.config.ts`](src/content.config.ts): no database, no backend.
 
 ## Getting started
 

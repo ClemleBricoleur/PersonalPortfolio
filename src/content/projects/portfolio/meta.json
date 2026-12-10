@@ -1,0 +1,11 @@
+{
+  "title": { "fr": "Ce portfolio", "en": "This portfolio" },
+  "summary": {
+    "fr": "Un site statique et bilingue construit avec Astro et TypeScript, vérifié par GitHub Actions et hébergé sur Cloudflare Workers.",
+    "en": "A static, bilingual site built with Astro and TypeScript, checked by GitHub Actions and hosted on Cloudflare Workers."
+  },
+  "education": "hanyang-ansan",
+  "startDate": "2026-11",
+  "stack": ["Astro", "TypeScript", "CSS", "GitHub Actions", "Cloudflare Workers"],
+  "repo": "https://github.com/ClemleBricoleur/PersonalPortfolio"
+}

@@ -30,3 +30,4 @@ pnpm-debug.log*
 # (Prettier reads this file too, so it skips them as well)
 /CLAUDE.md
 /docs/PROJECT.md
+/docs/REMARQUES.md

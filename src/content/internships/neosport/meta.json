@@ -1,0 +1,13 @@
+{
+  "company": "Neosport",
+  "role": { "fr": "Développeur web junior", "en": "Junior Web Developer" },
+  "summary": {
+    "fr": "Contribution au site web de Neosport, en binôme dans un environnement de startup. Nos visites sur place pour présenter l'avancement m'ont fait découvrir le goût du contact client.",
+    "en": "Helped build Neosport's website as a team of two in a startup environment. Presenting our progress to the client on site showed me how much I enjoy client-facing work."
+  },
+  "education": "ets-montreal",
+  "location": "montreal",
+  "startDate": "2026-05",
+  "endDate": "2026-08",
+  "stack": ["PHP", "CSS"]
+}

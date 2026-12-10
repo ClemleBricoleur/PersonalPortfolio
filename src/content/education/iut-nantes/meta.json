@@ -1,0 +1,14 @@
+{
+  "school": "IUT de Nantes",
+  "program": {
+    "fr": "DUT Informatique",
+    "en": "DUT in Computer Science (two-year technical degree)"
+  },
+  "summary": {
+    "fr": "L'essentiel de mes bases techniques, en théorie comme en pratique, acquises au fil de nombreux projets scolaires.",
+    "en": "Most of my technical foundations, in theory and in practice, built through many school projects."
+  },
+  "location": "nantes",
+  "startDate": "2020-09",
+  "endDate": "2022-06"
+}

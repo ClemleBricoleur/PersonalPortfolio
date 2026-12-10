@@ -1,0 +1,13 @@
+{
+  "company": "Straumann Group",
+  "role": { "fr": "Développeur logiciel", "en": "Software Developer" },
+  "summary": {
+    "fr": "Développement Java d'un module de numérisation 3D dentaire en équipe Agile. J'ai piloté le lancement d'un module, de l'analyse des besoins à la livraison, et automatisé la compilation.",
+    "en": "Java development on a dental 3D scanning module in an Agile team. I led the launch of a module, from requirements to delivery, and automated the build."
+  },
+  "education": "ets-montreal",
+  "location": "montreal",
+  "startDate": "2025-01",
+  "endDate": "2025-04",
+  "stack": ["Java"]
+}

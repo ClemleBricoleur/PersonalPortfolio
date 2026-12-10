@@ -1,0 +1,14 @@
+{
+  "school": "Lycée Le Mans Sud",
+  "program": {
+    "fr": "Baccalauréat STI2D",
+    "en": "Baccalauréat STI2D (French high school diploma in engineering and technology)"
+  },
+  "summary": {
+    "fr": "Ma découverte de l'informatique, avec des projets en C qui mêlaient logiciel et matériel sur carte STM32.",
+    "en": "Where I discovered computing, through C projects that mixed software and hardware on STM32 boards."
+  },
+  "location": "le-mans",
+  "startDate": "2017-09",
+  "endDate": "2020-07"
+}

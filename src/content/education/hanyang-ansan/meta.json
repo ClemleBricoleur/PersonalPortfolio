@@ -1,0 +1,14 @@
+{
+  "school": "Hanyang University at Ansan",
+  "program": {
+    "fr": "Session d'échange : quatre cours qui concluent mon baccalauréat",
+    "en": "Exchange term: four courses that complete my bachelor's degree"
+  },
+  "summary": {
+    "fr": "Une session entièrement en anglais, parmi des étudiants du monde entier : une autre façon de travailler, une autre culture et beaucoup de rencontres.",
+    "en": "A term taught entirely in English, among students from around the world: a new way of working, a new culture and many encounters."
+  },
+  "location": "ansan",
+  "startDate": "2026-09",
+  "endDate": "2026-12"
+}

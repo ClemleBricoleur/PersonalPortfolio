@@ -1,0 +1,30 @@
+[
+  {
+    "id": "le-mans",
+    "name": { "fr": "Le Mans", "en": "Le Mans" },
+    "country": { "fr": "France", "en": "France" },
+    "lat": 48.01,
+    "lng": 0.2
+  },
+  {
+    "id": "nantes",
+    "name": { "fr": "Nantes", "en": "Nantes" },
+    "country": { "fr": "France", "en": "France" },
+    "lat": 47.22,
+    "lng": -1.55
+  },
+  {
+    "id": "montreal",
+    "name": { "fr": "Montréal", "en": "Montreal" },
+    "country": { "fr": "Canada", "en": "Canada" },
+    "lat": 45.5,
+    "lng": -73.57
+  },
+  {
+    "id": "ansan",
+    "name": { "fr": "Ansan", "en": "Ansan" },
+    "country": { "fr": "Corée du Sud", "en": "South Korea" },
+    "lat": 37.32,
+    "lng": 126.83
+  }
+]
