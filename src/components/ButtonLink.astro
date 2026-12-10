@@ -1,0 +1,71 @@
+---
+// A link that looks like a button: it navigates or downloads, so it stays an
+// <a> (a <button> is for actions on the page). One component keeps every
+// button-shaped link of the site identical.
+//   primary: filled with the accent, for the main action of a section.
+//   outline: bordered, for secondary actions (profiles, language switcher).
+import type { HTMLAttributes } from 'astro/types';
+
+// Every attribute of <a> (href, download, rel, lang…) plus our own `variant`.
+interface Props extends HTMLAttributes<'a'> {
+  variant?: 'primary' | 'outline';
+}
+
+// `class` is a reserved word in JavaScript, hence the rename. `...attrs`
+// collects the other props and passes them on to the <a> unchanged.
+const { variant = 'outline', class: className, ...attrs } = Astro.props;
+---
+
+{/* class:list joins the truthy values: "button-link outline", plus any class given by the parent. */}
+<a class:list={['button-link', variant, className]} {...attrs}>
+  <slot />
+</a>
+
+<style>
+  .button-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-2);
+    min-block-size: var(--size-touch);
+    padding-inline: var(--space-4);
+    border: 1px solid transparent;
+    border-radius: var(--radius-full);
+    font-weight: var(--weight-bold);
+    line-height: var(--leading-snug);
+    text-align: center;
+    text-decoration: none;
+    transition:
+      color var(--duration-fast) var(--ease-out),
+      background-color var(--duration-fast) var(--ease-out),
+      border-color var(--duration-fast) var(--ease-out);
+  }
+
+  /* An icon passed in the slot belongs to the parent's scope, hence :global(). */
+  .button-link :global(svg) {
+    flex-shrink: 0;
+    inline-size: 1.25em;
+    block-size: 1.25em;
+  }
+
+  .primary {
+    padding-inline: var(--space-6);
+    background-color: var(--color-accent);
+    color: var(--color-on-accent);
+  }
+
+  .primary:hover {
+    background-color: var(--color-accent-hover);
+  }
+
+  .outline {
+    border-color: var(--color-border);
+    color: var(--color-text);
+    font-size: var(--step--1);
+  }
+
+  .outline:hover {
+    border-color: currentcolor;
+    color: var(--color-accent);
+  }
+</style>
