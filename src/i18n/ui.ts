@@ -32,6 +32,9 @@ const fr = {
   // Label of this language's résumé when offered from a page in another
   // language, so it is written in its own language (like the language switcher).
   'hero.cvVersion': 'Version française',
+  // Home page section under the hero.
+  'home.featured': 'Projets phares',
+  'home.allProjects': 'Voir tous les projets',
   'notFound.title': 'Page introuvable',
   'notFound.text': "Cette page n'existe pas ou a été déplacée.",
   'notFound.backHome': "Retour à l'accueil",
@@ -88,6 +91,8 @@ const en: Record<UiKey, string> = {
     'Trained in software engineering at ÉTS Montréal, I build reliable applications, from Java back ends to TypeScript web interfaces. Four internships in Montreal and Nantes taught me to work in Agile teams, from requirements analysis to delivery.',
   'hero.downloadCv': 'Download my résumé',
   'hero.cvVersion': 'English version',
+  'home.featured': 'Featured projects',
+  'home.allProjects': 'See all projects',
   'notFound.title': 'Page not found',
   'notFound.text': 'This page does not exist or has moved.',
   'notFound.backHome': 'Back to the home page',

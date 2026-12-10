@@ -4,6 +4,7 @@
 // know every value at build time: getStaticPaths() lists them.
 // https://docs.astro.build/en/guides/routing/#dynamic-routes
 import type { InferGetStaticPropsType } from 'astro';
+import FeaturedProjects from '../../components/FeaturedProjects.astro';
 import Hero from '../../components/Hero.astro';
 import { site } from '../../config/site';
 import BaseLayout from '../../layouts/BaseLayout.astro';
@@ -25,4 +26,5 @@ const t = useTranslations(lang);
   description={t('home.description')}
 >
   <Hero lang={lang} />
+  <FeaturedProjects lang={lang} />
 </BaseLayout>
