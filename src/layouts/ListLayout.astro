@@ -1,0 +1,55 @@
+---
+// Layout of the list pages (projects, internships, education): a title, a
+// short introduction, then every entry as a card. The page only computes the
+// cards; how a list looks is decided once, here.
+import CardGrid from '../components/CardGrid.astro';
+import { site } from '../config/site';
+import type { Lang } from '../i18n/ui';
+import type { Card } from '../lib/display';
+import BaseLayout from './BaseLayout.astro';
+
+interface Props {
+  lang: Lang;
+  /** Name of the list ("Projets"): the h1, and the start of the tab title. */
+  title: string;
+  /** One or two sentences under the title, also used as the search result summary. */
+  intro: string;
+  cards: readonly Card[];
+}
+
+const { lang, title, intro, cards } = Astro.props;
+---
+
+<BaseLayout lang={lang} title={`${title} · ${site.name}`} description={intro}>
+  <div class="container list">
+    <header class="list-header">
+      <h1>{title}</h1>
+      <p class="intro">{intro}</p>
+    </header>
+    {/* Level 2: the card titles sit right under the h1. */}
+    <CardGrid cards={cards} headingLevel={2} />
+  </div>
+</BaseLayout>
+
+<style>
+  .list {
+    display: grid;
+    gap: var(--space-8);
+    padding-block: var(--space-12) var(--space-section);
+  }
+
+  .list-header {
+    display: grid;
+    gap: var(--space-4);
+  }
+
+  /* Same size as the h1 of detail pages. */
+  h1 {
+    font-size: var(--step-4);
+  }
+
+  .intro {
+    max-inline-size: 60ch; /* ch follows this element's larger font size */
+    font-size: var(--step-1);
+  }
+</style>

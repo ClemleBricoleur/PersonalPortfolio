@@ -32,10 +32,18 @@ const fr = {
   // Label of this language's résumé when offered from a page in another
   // language, so it is written in its own language (like the language switcher).
   'hero.cvVersion': 'Version française',
+  // Home page section under the hero.
+  'home.featured': 'Projets phares',
+  'home.allProjects': 'Voir tous les projets',
   'notFound.title': 'Page introuvable',
   'notFound.text': "Cette page n'existe pas ou a été déplacée.",
   'notFound.backHome': "Retour à l'accueil",
   'skipLink.label': 'Aller au contenu',
+  // Name of the header menu for screen readers: "navigation, Principale".
+  'nav.label': 'Principale',
+  // Breadcrumb at the top of detail pages: "Accueil › Projets".
+  'breadcrumb.label': "Fil d'Ariane",
+  'breadcrumb.home': 'Accueil',
   'footer.sourceCode': 'Code source du site',
   // Before the start month of something still going on: "depuis sept. 2025".
   'period.since': 'depuis',
@@ -44,10 +52,19 @@ const fr = {
   'kind.internship': 'Stage',
   'kind.education': 'Formation',
   'kind.place': 'Lieu',
-  // Headings of the lists of related entries (and, later, of the menu).
+  // Titles of the list pages, links of the menu, and headings of the related
+  // entries on detail pages.
   'section.education': 'Formations',
   'section.internships': 'Stages',
   'section.projects': 'Projets',
+  // Introductions of the list pages, under their h1; also their search result
+  // summary. They say the order, so nobody wonders why the list starts in 2026.
+  'projects.intro':
+    "Des projets menés pendant mes études, du plus récent au plus ancien. Chacun renvoie à la formation pendant laquelle je l'ai réalisé.",
+  'internships.intro':
+    "Mes stages en entreprise, du plus récent au plus ancien. Chacun renvoie à la formation pendant laquelle je l'ai effectué.",
+  'education.intro':
+    'Mon parcours de formation, du plus récent au plus ancien. Chaque école mène aux stages et aux projets de cette période.',
   // Search result summary of a place page, after "Montréal, Canada.".
   'place.description': 'Formations, stages et projets liés à ce lieu.',
   // Labels of the key facts box on detail pages.
@@ -74,10 +91,15 @@ const en: Record<UiKey, string> = {
     'Trained in software engineering at ÉTS Montréal, I build reliable applications, from Java back ends to TypeScript web interfaces. Four internships in Montreal and Nantes taught me to work in Agile teams, from requirements analysis to delivery.',
   'hero.downloadCv': 'Download my résumé',
   'hero.cvVersion': 'English version',
+  'home.featured': 'Featured projects',
+  'home.allProjects': 'See all projects',
   'notFound.title': 'Page not found',
   'notFound.text': 'This page does not exist or has moved.',
   'notFound.backHome': 'Back to the home page',
   'skipLink.label': 'Skip to content',
+  'nav.label': 'Main',
+  'breadcrumb.label': 'Breadcrumb',
+  'breadcrumb.home': 'Home',
   'footer.sourceCode': 'Source code of this site',
   'period.since': 'since',
   'kind.project': 'Project',
@@ -87,6 +109,12 @@ const en: Record<UiKey, string> = {
   'section.education': 'Education',
   'section.internships': 'Internships',
   'section.projects': 'Projects',
+  'projects.intro':
+    'Projects from my studies, most recent first. Each one links to the education it was built during.',
+  'internships.intro':
+    'My internships, most recent first. Each one links to the education it was part of.',
+  'education.intro':
+    'My education, most recent first. Each school leads to the internships and projects of that period.',
   'place.description': 'Education, internships and projects tied to this place.',
   'fact.education': 'Education',
   'fact.place': 'Place',

@@ -1,0 +1,40 @@
+---
+// Entries as a grid of cards, shared by the list pages, the related entries
+// of detail pages and the home page. A real list (<ul>): screen readers
+// announce "list, 4 items", which tells the visitor how much is ahead.
+import type { Card } from '../lib/display';
+import EntryCard from './EntryCard.astro';
+
+interface Props {
+  cards: readonly Card[];
+  /** Level of the card titles: 2 right under the page's h1, 3 under an h2. */
+  headingLevel: 2 | 3;
+}
+
+const { cards, headingLevel } = Astro.props;
+---
+
+<ul class="cards">
+  {cards.map((card) => (
+    <li>
+      <EntryCard {...card} headingLevel={headingLevel} />
+    </li>
+  ))}
+</ul>
+
+<style>
+  /* As many columns of at least 18rem as fit; min() keeps a single column
+     from overflowing a screen narrower than 18rem. */
+  .cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr));
+    gap: var(--space-4);
+    padding: 0;
+    list-style: none;
+  }
+
+  /* Cards of one row share its height. */
+  .cards > li {
+    display: grid;
+  }
+</style>

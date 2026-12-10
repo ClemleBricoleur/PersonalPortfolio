@@ -63,6 +63,8 @@ export interface Card {
   subtitle?: string | undefined;
   period: string;
   summary: string;
+  /** Technologies, shown as tags at the bottom of the card. */
+  tags?: readonly string[] | undefined;
 }
 
 export function toCard(entry: DatedEntry, lang: Lang): Card {
@@ -71,5 +73,8 @@ export function toCard(entry: DatedEntry, lang: Lang): Card {
     subtitle: entrySubtitle(entry, lang),
     period: formatPeriod(entry.data.startDate, entry.data.endDate, lang),
     summary: entry.data.summary[lang],
+    // Narrowed on `collection` again: in the second branch, entry is an
+    // internship or a project, which both have a stack.
+    tags: entry.collection === 'education' ? undefined : entry.data.stack,
   };
 }

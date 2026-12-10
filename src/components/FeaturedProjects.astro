@@ -1,0 +1,71 @@
+---
+// Home page section: the projects marked `"featured": true` in their
+// meta.json, newest first, then a link to all of them. Astro components may
+// await data in their frontmatter: this one reads the projects itself, so the
+// home page only places it.
+import { sectionUrl } from '../i18n/paths';
+import { useTranslations, type Lang } from '../i18n/ui';
+import { toCard } from '../lib/display';
+import { allProjects, newestFirst } from '../lib/graph';
+import CardGrid from './CardGrid.astro';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+
+const cards = newestFirst(await allProjects())
+  .filter((project) => project.data.featured)
+  .map((project) => toCard(project, lang));
+---
+
+{/* No featured project: no section, rather than a heading over nothing. */}
+{cards.length > 0 && (
+  <section class="featured">
+    <div class="container content">
+      <h2>{t('home.featured')}</h2>
+      <CardGrid cards={cards} headingLevel={3} />
+      <p>
+        {/* The arrow is decoration: the link is read "Voir tous les projets". */}
+        <a class="all" href={sectionUrl(lang, 'projects')}>
+          {t('home.allProjects')}
+          <span class="arrow" aria-hidden="true">
+            →
+          </span>
+        </a>
+      </p>
+    </div>
+  </section>
+)}
+
+<style>
+  .featured {
+    padding-block-end: var(--space-section);
+  }
+
+  .content {
+    display: grid;
+    gap: var(--space-6);
+  }
+
+  /* Taller hit area for fingers (WCAG 2.5.8), without changing the look. */
+  .all {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    padding-block: var(--space-2);
+    font-weight: var(--weight-bold);
+  }
+
+  /* The arrow moves a little on hover: a hint that the link goes further.
+     The global reduced-motion rule turns the movement into a jump. */
+  .arrow {
+    transition: translate var(--duration-fast) var(--ease-out);
+  }
+
+  .all:hover .arrow {
+    translate: var(--space-1) 0;
+  }
+</style>

@@ -1,14 +1,13 @@
 ---
 // A titled section of related entries (the internships of an education, the
-// projects of a place…), as a list of cards: screen readers announce "list,
-// 3 items". Renders nothing when there is no entry, so a page never shows a
-// heading with nothing under it.
+// projects of a place…), as a grid of cards. Renders nothing when there is no
+// entry, so a page never shows a heading with nothing under it.
 import type { Card } from '../lib/display';
-import EntryCard from './EntryCard.astro';
+import CardGrid from './CardGrid.astro';
 
 interface Props {
   heading: string;
-  cards: Card[];
+  cards: readonly Card[];
 }
 
 const { heading, cards } = Astro.props;
@@ -17,13 +16,7 @@ const { heading, cards } = Astro.props;
 {cards.length > 0 && (
   <section class="related">
     <h2>{heading}</h2>
-    <ul class="cards">
-      {cards.map((card) => (
-        <li>
-          <EntryCard {...card} headingLevel={3} />
-        </li>
-      ))}
-    </ul>
+    <CardGrid cards={cards} headingLevel={3} />
   </section>
 )}
 
@@ -37,20 +30,5 @@ const { heading, cards } = Astro.props;
 
   h2 {
     font-size: var(--step-2);
-  }
-
-  /* As many columns of at least 18rem as fit; min() keeps a single column
-     from overflowing a screen narrower than 18rem. */
-  .cards {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr));
-    gap: var(--space-4);
-    padding: 0;
-    list-style: none;
-  }
-
-  /* Cards of one row share its height. */
-  .cards > li {
-    display: grid;
   }
 </style>

@@ -46,6 +46,18 @@ export function entryUrl(lang: Lang, entry: { collection: keyof typeof segments;
 }
 
 /**
+ * The collections that have a list page, and so a link in the menu. Places
+ * have none: the globe is their overview. Exclude<> removes a member from a
+ * union type: 'education' | 'internships' | 'projects'.
+ */
+export type Section = Exclude<keyof typeof segments, 'locations'>;
+
+/** Address of a section's list page: sectionUrl('fr', 'projects') → '/fr/projects/' */
+export function sectionUrl(lang: Lang, section: Section) {
+  return getRelativeLocaleUrl(lang, segments[section]);
+}
+
+/**
  * The same page in another language.
  * localizePath('/fr/projects/acme/', 'en') → '/en/projects/acme/'
  * localizePath('/fr/', 'en') → '/en/'

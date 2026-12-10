@@ -32,7 +32,7 @@ const { school, program, summary } = education.data;
 const place = await resolve(education.data.location);
 const { Content } = await getProse(education, lang);
 
-// The other direction of the relations, oldest first.
+// The other direction of the relations, newest first like every list of cards.
 const internships = await internshipsOf(education.id);
 const projects = await projectsOf(education.id);
 
@@ -40,7 +40,7 @@ const projects = await projectsOf(education.id);
 const { previous, next } = neighbors(await allEducation(), education.id);
 ---
 
-<DetailLayout lang={lang} title={school} description={summary[lang]}>
+<DetailLayout lang={lang} title={school} description={summary[lang]} section="education">
   <DetailHeader
     kind={t('kind.education')}
     period={formatPeriod(education.data.startDate, education.data.endDate, lang)}

@@ -1,0 +1,22 @@
+---
+// List of every project, newest first: /fr/projects/ and /en/projects/.
+// An index.astro file answers the folder's own URL; [slug].astro next to it
+// answers the URLs one level below (/fr/projects/algoets/).
+// https://docs.astro.build/en/guides/routing/#static-routes
+import type { InferGetStaticPropsType } from 'astro';
+import { getLangStaticPaths } from '../../../i18n/paths';
+import { useTranslations } from '../../../i18n/ui';
+import ListLayout from '../../../layouts/ListLayout.astro';
+import { toCard } from '../../../lib/display';
+import { allProjects, newestFirst } from '../../../lib/graph';
+
+export const getStaticPaths = getLangStaticPaths;
+
+type Props = InferGetStaticPropsType<typeof getStaticPaths>;
+
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+const cards = newestFirst(await allProjects()).map((project) => toCard(project, lang));
+---
+
+<ListLayout lang={lang} title={t('section.projects')} intro={t('projects.intro')} cards={cards} />

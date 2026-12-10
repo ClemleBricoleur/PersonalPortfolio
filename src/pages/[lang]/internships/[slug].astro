@@ -37,7 +37,12 @@ const { Content } = await getProse(internship, lang);
 const { previous, next } = neighbors(await allInternships(), internship.id);
 ---
 
-<DetailLayout lang={lang} title={`${company}, ${role[lang]}`} description={summary[lang]}>
+<DetailLayout
+  lang={lang}
+  title={`${company}, ${role[lang]}`}
+  description={summary[lang]}
+  section="internships"
+>
   <DetailHeader
     kind={t('kind.internship')}
     period={formatPeriod(internship.data.startDate, internship.data.endDate, lang)}

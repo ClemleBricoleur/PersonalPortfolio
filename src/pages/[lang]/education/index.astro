@@ -1,0 +1,19 @@
+---
+// List of every education, newest first: /fr/education/ and /en/education/.
+import type { InferGetStaticPropsType } from 'astro';
+import { getLangStaticPaths } from '../../../i18n/paths';
+import { useTranslations } from '../../../i18n/ui';
+import ListLayout from '../../../layouts/ListLayout.astro';
+import { toCard } from '../../../lib/display';
+import { allEducation, newestFirst } from '../../../lib/graph';
+
+export const getStaticPaths = getLangStaticPaths;
+
+type Props = InferGetStaticPropsType<typeof getStaticPaths>;
+
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+const cards = newestFirst(await allEducation()).map((education) => toCard(education, lang));
+---
+
+<ListLayout lang={lang} title={t('section.education')} intro={t('education.intro')} cards={cards} />
