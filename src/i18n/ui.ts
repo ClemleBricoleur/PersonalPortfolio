@@ -41,6 +41,15 @@ const fr = {
   'period.since': 'depuis',
   // Detail pages: what kind of entry this is, above its title.
   'kind.project': 'Projet',
+  'kind.internship': 'Stage',
+  'kind.education': 'Formation',
+  'kind.place': 'Lieu',
+  // Headings of the lists of related entries (and, later, of the menu).
+  'section.education': 'Formations',
+  'section.internships': 'Stages',
+  'section.projects': 'Projets',
+  // Search result summary of a place page, after "Montréal, Canada.".
+  'place.description': 'Formations, stages et projets liés à ce lieu.',
   // Labels of the key facts box on detail pages.
   'fact.education': 'Formation',
   'fact.place': 'Lieu',
@@ -72,6 +81,13 @@ const en: Record<UiKey, string> = {
   'footer.sourceCode': 'Source code of this site',
   'period.since': 'since',
   'kind.project': 'Project',
+  'kind.internship': 'Internship',
+  'kind.education': 'Education',
+  'kind.place': 'Place',
+  'section.education': 'Education',
+  'section.internships': 'Internships',
+  'section.projects': 'Projects',
+  'place.description': 'Education, internships and projects tied to this place.',
   'fact.education': 'Education',
   'fact.place': 'Place',
   'fact.stack': 'Technologies',

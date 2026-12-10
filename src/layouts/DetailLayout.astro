@@ -1,0 +1,31 @@
+---
+// Layout of the detail pages (project, internship, education, place): the
+// base layout around a centered article, with large gaps between its parts
+// (header, body, related lists, pager). Layouts nest like any component.
+// https://docs.astro.build/en/basics/layouts/#nesting-layouts
+import { site } from '../config/site';
+import type { Lang } from '../i18n/ui';
+import BaseLayout from './BaseLayout.astro';
+
+interface Props {
+  lang: Lang;
+  /** Name of the page; the site name is added after it in the browser tab. */
+  title: string;
+  description: string;
+}
+
+const { lang, title, description } = Astro.props;
+---
+
+<BaseLayout lang={lang} title={`${title} · ${site.name}`} description={description}>
+  <article class="container detail flow">
+    <slot />
+  </article>
+</BaseLayout>
+
+<style>
+  .detail {
+    --flow-space: var(--space-12);
+    padding-block: var(--space-12) var(--space-section);
+  }
+</style>

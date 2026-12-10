@@ -1,0 +1,70 @@
+---
+// Place page, built once per language and per place: /fr/places/montreal/,
+// /en/places/montreal/… Places are stored in the `locations` collection.
+// A place has no text of its own: the page gathers what happened there.
+import type { InferGetStaticPropsType } from 'astro';
+import DetailHeader from '../../../components/DetailHeader.astro';
+import Pager from '../../../components/Pager.astro';
+import RelatedList from '../../../components/RelatedList.astro';
+import { getEntryStaticPaths } from '../../../i18n/paths';
+import { useTranslations } from '../../../i18n/ui';
+import DetailLayout from '../../../layouts/DetailLayout.astro';
+import { placeName, toCard, toLink } from '../../../lib/display';
+import {
+  educationAt,
+  internshipsAt,
+  neighbors,
+  placesInOrder,
+  projectsAt,
+} from '../../../lib/graph';
+
+export async function getStaticPaths() {
+  // Also checks that every place is used: an unused one fails the build.
+  return getEntryStaticPaths(await placesInOrder());
+}
+
+type Props = InferGetStaticPropsType<typeof getStaticPaths>;
+
+const { lang, entry: place } = Astro.props;
+const t = useTranslations(lang);
+
+// The three lists do not depend on each other: Promise.all reads them together.
+const [education, internships, projects] = await Promise.all([
+  educationAt(place.id),
+  internshipsAt(place.id),
+  projectsAt(place.id),
+]);
+
+const { previous, next } = neighbors(await placesInOrder(), place.id);
+---
+
+<DetailLayout
+  lang={lang}
+  title={placeName(place, lang)}
+  description={`${placeName(place, lang)}. ${t('place.description')}`}
+>
+  <DetailHeader
+    kind={t('kind.place')}
+    title={place.data.name[lang]}
+    subtitle={place.data.country[lang]}
+  />
+
+  <RelatedList
+    heading={t('section.education')}
+    cards={education.map((entry) => toCard(entry, lang))}
+  />
+  <RelatedList
+    heading={t('section.internships')}
+    cards={internships.map((entry) => toCard(entry, lang))}
+  />
+  <RelatedList
+    heading={t('section.projects')}
+    cards={projects.map((entry) => toCard(entry, lang))}
+  />
+
+  <Pager
+    lang={lang}
+    previous={previous && toLink(previous, lang)}
+    next={next && toLink(next, lang)}
+  />
+</DetailLayout>
