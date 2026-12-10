@@ -1,13 +1,13 @@
 ---
-// Site header: the name, which leads back to the home page, and the language
-// switcher. As a direct child of <body>, <header> is the "banner" landmark:
-// screen reader users can jump between landmarks (banner, main, contentinfo).
+// Site header: the name, which leads back to the home page, the menu of the
+// sections and the language switcher. As a direct child of <body>, <header>
+// is the "banner" landmark: screen reader users can jump between landmarks
+// (banner, navigation, main, contentinfo).
 // https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/header
-// Section links (projects, internships…) join it as their pages are built,
-// so production never links to a page that does not exist yet.
 import { getRelativeLocaleUrl } from 'astro:i18n';
 import { site } from '../config/site';
-import type { Lang } from '../i18n/ui';
+import { sectionUrl, type Section } from '../i18n/paths';
+import { useTranslations, type Lang } from '../i18n/ui';
 import LanguageSwitcher from './LanguageSwitcher.astro';
 
 interface Props {
@@ -17,19 +17,57 @@ interface Props {
 }
 
 const { lang, showLanguageSwitcher } = Astro.props;
+const t = useTranslations(lang);
+const { pathname } = Astro.url;
 
 const homeHref = getRelativeLocaleUrl(lang);
-// aria-current="page" tells screen readers that a link leads to the page they
-// are already on. https://developer.mozilla.org/en-US/docs/Web/Accessibility/ARIA/Reference/Attributes/aria-current
-const isHome = Astro.url.pathname === homeHref;
+
+/** Menu order: what a recruiter looks for first. */
+const sections: Section[] = ['projects', 'internships', 'education'];
+
+/**
+ * aria-current tells screen readers where the visitor is: "page" on the list
+ * page itself, "true" on a page inside the section (a project's page, for
+ * "Projets"). The menu shows both the same way.
+ * https://developer.mozilla.org/en-US/docs/Web/Accessibility/ARIA/Reference/Attributes/aria-current
+ */
+function currentState(href: string): 'page' | 'true' | undefined {
+  if (pathname === href) return 'page';
+  if (pathname.startsWith(href)) return 'true';
+  return undefined;
+}
+
+const menu = sections.map((section) => {
+  const href = sectionUrl(lang, section);
+  // `section.${section}` is typed 'section.projects' | 'section.internships'…:
+  // every one must be a key of ui.ts, or this line fails to compile.
+  return { href, label: t(`section.${section}`), current: currentState(href) };
+});
 ---
 
 <header class="site-header">
   <div class="container inner">
-    <a class="site-name" href={homeHref} aria-current={isHome ? 'page' : undefined}>
+    <a class="site-name" href={homeHref} aria-current={pathname === homeHref ? 'page' : undefined}>
       {site.name}
     </a>
-    {showLanguageSwitcher && <LanguageSwitcher lang={lang} />}
+    {/* A label tells this menu apart from any other <nav> of the page (the
+         previous / next links): "navigation, Principale". */}
+    <nav class="menu" aria-label={t('nav.label')}>
+      <ul>
+        {menu.map(({ href, label, current }) => (
+          <li>
+            <a href={href} aria-current={current}>
+              {label}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+    {showLanguageSwitcher && (
+      <div class="language">
+        <LanguageSwitcher lang={lang} />
+      </div>
+    )}
   </div>
 </header>
 
@@ -40,20 +78,39 @@ const isHome = Astro.url.pathname === homeHref;
     border-block-end: 1px solid var(--color-border);
   }
 
+  /*
+   * A grid with named areas: the same HTML, two arrangements. On a phone the
+   * menu takes a second row of its own, so its three links are always in
+   * sight, with no "Menu" button and no JavaScript. The HTML order (name,
+   * menu, language) is also the Tab order, whatever the arrangement.
+   * https://developer.mozilla.org/en-US/docs/Web/CSS/grid-template-areas
+   */
   .inner {
-    display: flex;
-    flex-wrap: wrap;
+    display: grid;
+    grid-template-columns: 1fr auto;
+    grid-template-areas:
+      'name language'
+      'menu menu';
+    /* Every row at least as tall as a button: the header keeps its height
+       on the 404, which has no language switcher. */
+    grid-auto-rows: minmax(var(--size-touch), auto);
     align-items: center;
-    justify-content: space-between;
-    gap: var(--space-2) var(--space-4);
-    /* Same height with or without the language switcher (the 404 has none),
-       so the header does not jump from one page to the next. */
-    min-block-size: calc(var(--size-touch) + 2 * var(--space-3));
+    column-gap: var(--space-4);
     padding-block: var(--space-3);
+  }
+
+  @media (min-width: 48rem) {
+    .inner {
+      grid-template-columns: 1fr auto auto;
+      grid-template-areas: 'name menu language';
+      column-gap: var(--space-6);
+    }
   }
 
   /* The name as a wordmark: heading typeface, text color, no underline. */
   .site-name {
+    grid-area: name;
+    justify-self: start; /* the link is only as wide as the name */
     font-family: var(--font-heading);
     font-size: var(--step-1);
     font-weight: var(--weight-heading);
@@ -64,5 +121,46 @@ const isHome = Astro.url.pathname === homeHref;
 
   .site-name:hover {
     color: var(--color-accent);
+  }
+
+  .menu {
+    grid-area: menu;
+  }
+
+  .language {
+    grid-area: language;
+  }
+
+  /* The links' side padding is pulled back, so the first word lines up with
+     the name above it on a phone. */
+  .menu ul {
+    display: flex;
+    flex-wrap: wrap;
+    margin-inline: calc(-1 * var(--space-2));
+    padding: 0;
+    list-style: none;
+  }
+
+  /* As tall as a button: an easy target for a finger. */
+  .menu a {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: var(--size-touch);
+    padding-inline: var(--space-2);
+    color: var(--color-text);
+    font-weight: var(--weight-bold);
+    text-decoration: none;
+  }
+
+  .menu a:hover {
+    color: var(--color-accent);
+  }
+
+  /* Current section: accent and underline. Not the color alone, which some
+     visitors cannot tell apart (WCAG 1.4.1). */
+  .menu a[aria-current] {
+    color: var(--color-accent);
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
   }
 </style>

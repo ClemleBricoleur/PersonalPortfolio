@@ -36,6 +36,8 @@ const fr = {
   'notFound.text': "Cette page n'existe pas ou a été déplacée.",
   'notFound.backHome': "Retour à l'accueil",
   'skipLink.label': 'Aller au contenu',
+  // Name of the header menu for screen readers: "navigation, Principale".
+  'nav.label': 'Principale',
   'footer.sourceCode': 'Code source du site',
   // Before the start month of something still going on: "depuis sept. 2025".
   'period.since': 'depuis',
@@ -44,8 +46,8 @@ const fr = {
   'kind.internship': 'Stage',
   'kind.education': 'Formation',
   'kind.place': 'Lieu',
-  // Titles of the list pages and headings of the related entries on detail
-  // pages (and, later, the menu).
+  // Titles of the list pages, links of the menu, and headings of the related
+  // entries on detail pages.
   'section.education': 'Formations',
   'section.internships': 'Stages',
   'section.projects': 'Projets',
@@ -87,6 +89,7 @@ const en: Record<UiKey, string> = {
   'notFound.text': 'This page does not exist or has moved.',
   'notFound.backHome': 'Back to the home page',
   'skipLink.label': 'Skip to content',
+  'nav.label': 'Main',
   'footer.sourceCode': 'Source code of this site',
   'period.since': 'since',
   'kind.project': 'Project',
