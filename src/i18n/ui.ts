@@ -37,6 +37,8 @@ const fr = {
   'notFound.backHome': "Retour à l'accueil",
   'skipLink.label': 'Aller au contenu',
   'footer.sourceCode': 'Code source du site',
+  // Before the start month of something still going on: "depuis sept. 2025".
+  'period.since': 'depuis',
 } as const;
 
 export type UiKey = keyof typeof fr;
@@ -56,6 +58,7 @@ const en: Record<UiKey, string> = {
   'notFound.backHome': 'Back to the home page',
   'skipLink.label': 'Skip to content',
   'footer.sourceCode': 'Source code of this site',
+  'period.since': 'since',
 };
 
 // `satisfies` checks that every language has its strings, without widening the type.

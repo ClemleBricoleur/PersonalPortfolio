@@ -1,0 +1,160 @@
+// The relations between content entries, computed at build time.
+// A relation is written once, on the child: an internship names its education
+// (content.config.ts). This file computes the other direction (the
+// internships of an education…) and the orders the pages need. Think of a SQL
+// JOIN that runs once, while building: the published site only serves HTML.
+import { getCollection } from 'astro:content';
+
+// ---------------------------------------------------------------------------
+// Chronological order
+// ---------------------------------------------------------------------------
+
+/** What chronological sorting needs: an id and a period. */
+interface Dated {
+  id: string;
+  data: { startDate: Date; endDate?: Date | undefined };
+}
+
+/** End of a period as a number; an ongoing one ends "never", after any date. */
+const endOf = (entry: Dated) => entry.data.endDate?.getTime() ?? Number.POSITIVE_INFINITY;
+
+/**
+ * Comparator for sort(): oldest start first. Same start: the one that ends
+ * first (an ongoing one last). Same period: by id, so the order never depends
+ * on the order in which the files were read.
+ * A comparator returns a negative number to put `a` first, a positive one to
+ * put `b` first, 0 for a tie; `||` moves on to the next rule when it gets 0.
+ */
+export function byStartDate(a: Dated, b: Dated): number {
+  return (
+    a.data.startDate.getTime() - b.data.startDate.getTime() ||
+    // Infinity − Infinity is NaN, which || skips like 0: two ongoing entries tie.
+    endOf(a) - endOf(b) ||
+    a.id.localeCompare(b.id, 'en')
+  );
+}
+
+/**
+ * A sorted copy, oldest first. toSorted() leaves the original array alone:
+ * sort() would reorder it in place, a surprise for any other code holding it.
+ * Generic: the copy keeps the exact entry type it was given.
+ */
+export function chronological<T extends Dated>(entries: readonly T[]): T[] {
+  return entries.toSorted(byStartDate);
+}
+
+/** Every education, oldest first: the order of the journey. */
+export async function allEducation() {
+  return chronological(await getCollection('education'));
+}
+
+/** Every internship, oldest first. */
+export async function allInternships() {
+  return chronological(await getCollection('internships'));
+}
+
+/** Every project, oldest first. */
+export async function allProjects() {
+  return chronological(await getCollection('projects'));
+}
+
+/**
+ * The entries just before and after one entry of a sorted list, for the
+ * "previous / next" links; undefined at either end. entries[-1] and
+ * entries[entries.length] are simply undefined (unlike .at(-1), which would
+ * wrap around to the last entry). The return type says so explicitly:
+ * without the noUncheckedIndexedAccess option, TypeScript types entries[i]
+ * as always present.
+ */
+export function neighbors<T extends { id: string }>(
+  entries: readonly T[],
+  id: string,
+): { previous: T | undefined; next: T | undefined } {
+  const index = entries.findIndex((entry) => entry.id === id);
+  if (index === -1) {
+    throw new Error(`neighbors: "${id}" is not in the list.`);
+  }
+  return { previous: entries[index - 1], next: entries[index + 1] };
+}
+
+// ---------------------------------------------------------------------------
+// Inverse relations (the parent's side)
+// ---------------------------------------------------------------------------
+
+/** Internships done during an education, oldest first. */
+export async function internshipsOf(educationId: string) {
+  return chronological(
+    await getCollection(
+      'internships',
+      (internship) => internship.data.education.id === educationId,
+    ),
+  );
+}
+
+/** Projects built during an education, oldest first. */
+export async function projectsOf(educationId: string) {
+  return chronological(
+    await getCollection('projects', (project) => project.data.education.id === educationId),
+  );
+}
+
+/** Educations located in a place, oldest first. */
+export async function educationAt(locationId: string) {
+  return chronological(
+    await getCollection('education', (education) => education.data.location.id === locationId),
+  );
+}
+
+/** Internships located in a place (not always the school's city), oldest first. */
+export async function internshipsAt(locationId: string) {
+  return chronological(
+    await getCollection('internships', (internship) => internship.data.location.id === locationId),
+  );
+}
+
+/**
+ * Projects of a place, oldest first. A project stores no place: its place is
+ * the one of its education.
+ */
+export async function projectsAt(locationId: string) {
+  const educationIds = new Set((await educationAt(locationId)).map((education) => education.id));
+  return chronological(
+    await getCollection('projects', (project) => educationIds.has(project.data.education.id)),
+  );
+}
+
+// ---------------------------------------------------------------------------
+// Places
+// ---------------------------------------------------------------------------
+
+/**
+ * Every place, in the order of the journey: by the first time an education or
+ * an internship started there. A place that nothing points to throws: it
+ * would become a page and a globe point with nothing on them, most likely a
+ * leftover or a typo in an id.
+ */
+export async function placesInOrder() {
+  // The three reads do not depend on each other: Promise.all runs them together.
+  const [locations, education, internships] = await Promise.all([
+    getCollection('locations'),
+    getCollection('education'),
+    getCollection('internships'),
+  ]);
+  const dated = [...education, ...internships];
+
+  return locations
+    .map((location) => {
+      const starts = dated
+        .filter((entry) => entry.data.location.id === location.id)
+        .map((entry) => entry.data.startDate.getTime());
+      if (starts.length === 0) {
+        throw new Error(
+          `Location "${location.id}" is used by no education or internship: ` +
+            'link an entry to it or remove it from src/content/locations.json.',
+        );
+      }
+      return { location, firstStart: Math.min(...starts) };
+    })
+    .sort((a, b) => a.firstStart - b.firstStart || a.location.id.localeCompare(b.location.id, 'en'))
+    .map(({ location }) => location);
+}
