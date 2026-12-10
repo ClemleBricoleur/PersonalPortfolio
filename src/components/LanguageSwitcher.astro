@@ -6,6 +6,7 @@
 // a flag stands for a country, not a language.
 import { localizePath } from '../i18n/paths';
 import { languageNames, langs, type Lang } from '../i18n/ui';
+import ButtonLink from './ButtonLink.astro';
 
 interface Props {
   /** Language of the current page. */
@@ -29,31 +30,7 @@ const targets = langs
   hreflang: tells browsers and search engines the language of the target page.
 */}
 {targets.map(({ code, name, href }) => (
-  <a class="language-link" href={href} lang={code} hreflang={code}>
+  <ButtonLink href={href} lang={code} hreflang={code}>
     {name}
-  </a>
+  </ButtonLink>
 ))}
-
-<style>
-  .language-link {
-    display: inline-flex;
-    align-items: center;
-    min-block-size: var(--size-touch);
-    padding-inline: var(--space-4);
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-full);
-    color: var(--color-text);
-    font-size: var(--step--1);
-    font-weight: var(--weight-bold);
-    line-height: var(--leading-snug);
-    text-decoration: none;
-    transition:
-      color var(--duration-fast) var(--ease-out),
-      border-color var(--duration-fast) var(--ease-out);
-  }
-
-  .language-link:hover {
-    border-color: currentcolor;
-    color: var(--color-accent);
-  }
-</style>

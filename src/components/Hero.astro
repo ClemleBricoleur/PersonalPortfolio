@@ -1,0 +1,127 @@
+---
+// Hero: the first screen of the home page. In under ten seconds, a recruiter
+// knows who this is and can download the résumé or open LinkedIn and GitHub.
+// Visual hierarchy: name → role → pitch → one primary action (the résumé) →
+// secondary actions (profiles). Only the résumé button is filled.
+import { site } from '../config/site';
+import { langs, useTranslations, type Lang } from '../i18n/ui';
+import GitHubIcon from '../icons/github.svg';
+import LinkedInIcon from '../icons/linkedin.svg';
+import { formatFileSize } from '../lib/files';
+import ButtonLink from './ButtonLink.astro';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+
+// Format and weight are shown with each download link, so nobody downloads
+// a file blindly (a good practice for links to non-HTML files).
+const cv = { href: site.cv[lang], size: formatFileSize(site.cv[lang], lang) };
+
+// The résumé in every other language, labelled and sized in that language.
+const otherCvs = langs
+  .filter((code) => code !== lang)
+  .map((code) => ({
+    code,
+    href: site.cv[code],
+    label: useTranslations(code)('hero.cvVersion'),
+    size: formatFileSize(site.cv[code], code),
+  }));
+---
+
+<section class="hero">
+  <div class="container flow">
+    <h1>{site.name}</h1>
+    <p class="role">{t('site.title')}</p>
+    <p class="pitch">{t('hero.pitch')}</p>
+
+    {/*
+      Both résumé links share one paragraph: read together, "English version"
+      clearly means the English version of this résumé (WCAG 2.4.4).
+      download: the browser saves the file under the name from the URL.
+    */}
+    <p class="cv">
+      <ButtonLink variant="primary" href={cv.href} download>
+        {/* The space is inside the expression: inside a component's slot,
+            Astro drops a bare space between an expression and a tag. */}
+        {`${t('hero.downloadCv')} `}
+        <span class="file-info">(PDF, {cv.size})</span>
+      </ButtonLink>
+      {otherCvs.map(({ code, href, label, size }) => (
+        <a class="cv-other" href={href} download lang={code} hreflang={code}>
+          {label} <span class="file-info">(PDF, {size})</span>
+        </a>
+      ))}
+    </p>
+
+    {/*
+      Visible text labels: an icon alone would need an aria-label and is not
+      understood by everyone. The icons are decorative, hidden from screen readers.
+      rel="me": the linked profile belongs to the person this site is about.
+    */}
+    <ul class="profiles">
+      <li>
+        <ButtonLink href={site.links.linkedin} rel="me">
+          <LinkedInIcon aria-hidden="true" />
+          LinkedIn
+        </ButtonLink>
+      </li>
+      <li>
+        <ButtonLink href={site.links.github} rel="me">
+          <GitHubIcon aria-hidden="true" />
+          GitHub
+        </ButtonLink>
+      </li>
+    </ul>
+  </div>
+</section>
+
+<style>
+  .hero {
+    padding-block: var(--space-section);
+  }
+
+  .role {
+    --flow-space: var(--space-2);
+    color: var(--color-text-muted);
+    font-family: var(--font-heading);
+    font-size: var(--step-2);
+    font-weight: var(--weight-heading);
+    line-height: var(--leading-tight);
+  }
+
+  .pitch {
+    --flow-space: var(--space-6);
+    max-inline-size: 60ch; /* ch follows this element's larger font size */
+    font-size: var(--step-1);
+  }
+
+  .cv {
+    --flow-space: var(--space-8);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-3) var(--space-6);
+  }
+
+  /* Taller hit area for fingers, without changing the look. */
+  .cv-other {
+    padding-block: var(--space-2);
+  }
+
+  .file-info {
+    font-weight: var(--weight-regular);
+  }
+
+  .profiles {
+    --flow-space: var(--space-4);
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+    padding: 0;
+    list-style: none;
+  }
+</style>
