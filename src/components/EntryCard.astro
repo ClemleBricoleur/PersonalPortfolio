@@ -1,16 +1,17 @@
 ---
-// An entry shown as a card: its name (the link), subtitle, period and summary.
-// The whole card is clickable through a single link: the link's ::after is
-// stretched over the card. No nested links, and screen readers hear one link
-// named after the entry instead of a whole paragraph.
+// An entry shown as a card: its name (the link), subtitle, period, summary
+// and technologies. The whole card is clickable through a single link: the
+// link's ::after is stretched over the card. No nested links, and screen
+// readers hear one link named after the entry instead of a whole paragraph.
 import type { Card } from '../lib/display';
+import StackList from './StackList.astro';
 
 interface Props extends Card {
   /** 2 when the cards sit right under the page's h1, 3 under a section's h2. */
   headingLevel: 2 | 3;
 }
 
-const { href, title, subtitle, period, summary, headingLevel } = Astro.props;
+const { href, title, subtitle, period, summary, tags, headingLevel } = Astro.props;
 
 // A variable holding a tag name can be used as a tag: <Heading> renders h2 or h3.
 const Heading = headingLevel === 2 ? 'h2' : 'h3';
@@ -23,13 +24,19 @@ const Heading = headingLevel === 2 ? 'h2' : 'h3';
   {subtitle && <p class="subtitle">{subtitle}</p>}
   <p class="period">{period}</p>
   <p class="summary">{summary}</p>
+  {tags && tags.length > 0 && (
+    <div class="tags">
+      <StackList items={tags} />
+    </div>
+  )}
 </div>
 
 <style>
+  /* A column: the tags can then be pushed to the bottom (see .tags). */
   .card {
     position: relative; /* the containing block of the stretched link */
-    display: grid;
-    align-content: start;
+    display: flex;
+    flex-direction: column;
     gap: var(--space-1);
     padding: var(--space-6);
     border: 1px solid var(--color-border);
@@ -86,5 +93,13 @@ const Heading = headingLevel === 2 ? 'h2' : 'h3';
 
   .summary {
     margin-block-start: var(--space-2);
+  }
+
+  /* An auto margin takes all the free space above the tags: they sit at the
+     bottom of the card, aligned across the cards of a row (which share its
+     height, see CardGrid) whatever the length of each summary. */
+  .tags {
+    margin-block-start: auto;
+    padding-block-start: var(--space-3);
   }
 </style>

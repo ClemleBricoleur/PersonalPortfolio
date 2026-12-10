@@ -32,7 +32,7 @@ const { school, program, summary } = education.data;
 const place = await resolve(education.data.location);
 const { Content } = await getProse(education, lang);
 
-// The other direction of the relations, oldest first.
+// The other direction of the relations, newest first like every list of cards.
 const internships = await internshipsOf(education.id);
 const projects = await projectsOf(education.id);
 

@@ -1,0 +1,24 @@
+---
+// List of every internship, newest first: /fr/internships/ and /en/internships/.
+import type { InferGetStaticPropsType } from 'astro';
+import { getLangStaticPaths } from '../../../i18n/paths';
+import { useTranslations } from '../../../i18n/ui';
+import ListLayout from '../../../layouts/ListLayout.astro';
+import { toCard } from '../../../lib/display';
+import { allInternships, newestFirst } from '../../../lib/graph';
+
+export const getStaticPaths = getLangStaticPaths;
+
+type Props = InferGetStaticPropsType<typeof getStaticPaths>;
+
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+const cards = newestFirst(await allInternships()).map((internship) => toCard(internship, lang));
+---
+
+<ListLayout
+  lang={lang}
+  title={t('section.internships')}
+  intro={t('internships.intro')}
+  cards={cards}
+/>

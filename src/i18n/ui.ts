@@ -44,10 +44,19 @@ const fr = {
   'kind.internship': 'Stage',
   'kind.education': 'Formation',
   'kind.place': 'Lieu',
-  // Headings of the lists of related entries (and, later, of the menu).
+  // Titles of the list pages and headings of the related entries on detail
+  // pages (and, later, the menu).
   'section.education': 'Formations',
   'section.internships': 'Stages',
   'section.projects': 'Projets',
+  // Introductions of the list pages, under their h1; also their search result
+  // summary. They say the order, so nobody wonders why the list starts in 2026.
+  'projects.intro':
+    "Des projets menés pendant mes études, du plus récent au plus ancien. Chacun renvoie à la formation pendant laquelle je l'ai réalisé.",
+  'internships.intro':
+    "Mes stages en entreprise, du plus récent au plus ancien. Chacun renvoie à la formation pendant laquelle je l'ai effectué.",
+  'education.intro':
+    'Mon parcours de formation, du plus récent au plus ancien. Chaque école mène aux stages et aux projets de cette période.',
   // Search result summary of a place page, after "Montréal, Canada.".
   'place.description': 'Formations, stages et projets liés à ce lieu.',
   // Labels of the key facts box on detail pages.
@@ -87,6 +96,12 @@ const en: Record<UiKey, string> = {
   'section.education': 'Education',
   'section.internships': 'Internships',
   'section.projects': 'Projects',
+  'projects.intro':
+    'Projects from my studies, most recent first. Each one links to the education it was built during.',
+  'internships.intro':
+    'My internships, most recent first. Each one links to the education it was part of.',
+  'education.intro':
+    'My education, most recent first. Each school leads to the internships and projects of that period.',
   'place.description': 'Education, internships and projects tied to this place.',
   'fact.education': 'Education',
   'fact.place': 'Place',

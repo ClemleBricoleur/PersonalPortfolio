@@ -43,6 +43,16 @@ export function chronological<T extends Dated>(entries: readonly T[]): T[] {
   return entries.toSorted(byStartDate);
 }
 
+/**
+ * A sorted copy, newest first: the order of every list of cards, where a
+ * visitor looks for the latest work. The previous / next links keep the
+ * chronological order: there, "previous" means "earlier". Swapping `a` and
+ * `b` reverses any comparator, its tie-breaking rules included.
+ */
+export function newestFirst<T extends Dated>(entries: readonly T[]): T[] {
+  return entries.toSorted((a, b) => byStartDate(b, a));
+}
+
 /** Every education, oldest first: the order of the journey. */
 export async function allEducation() {
   return chronological(await getCollection('education'));
@@ -80,10 +90,13 @@ export function neighbors<T extends { id: string }>(
 // ---------------------------------------------------------------------------
 // Inverse relations (the parent's side)
 // ---------------------------------------------------------------------------
+//
+// Newest first, like every list of cards on the site (the list pages too):
+// the convention of résumés, so a visitor meets the same order everywhere.
 
-/** Internships done during an education, oldest first. */
+/** Internships done during an education, newest first. */
 export async function internshipsOf(educationId: string) {
-  return chronological(
+  return newestFirst(
     await getCollection(
       'internships',
       (internship) => internship.data.education.id === educationId,
@@ -91,34 +104,34 @@ export async function internshipsOf(educationId: string) {
   );
 }
 
-/** Projects built during an education, oldest first. */
+/** Projects built during an education, newest first. */
 export async function projectsOf(educationId: string) {
-  return chronological(
+  return newestFirst(
     await getCollection('projects', (project) => project.data.education.id === educationId),
   );
 }
 
-/** Educations located in a place, oldest first. */
+/** Educations located in a place, newest first. */
 export async function educationAt(locationId: string) {
-  return chronological(
+  return newestFirst(
     await getCollection('education', (education) => education.data.location.id === locationId),
   );
 }
 
-/** Internships located in a place (not always the school's city), oldest first. */
+/** Internships located in a place (not always the school's city), newest first. */
 export async function internshipsAt(locationId: string) {
-  return chronological(
+  return newestFirst(
     await getCollection('internships', (internship) => internship.data.location.id === locationId),
   );
 }
 
 /**
- * Projects of a place, oldest first. A project stores no place: its place is
+ * Projects of a place, newest first. A project stores no place: its place is
  * the one of its education.
  */
 export async function projectsAt(locationId: string) {
   const educationIds = new Set((await educationAt(locationId)).map((education) => education.id));
-  return chronological(
+  return newestFirst(
     await getCollection('projects', (project) => educationIds.has(project.data.education.id)),
   );
 }
