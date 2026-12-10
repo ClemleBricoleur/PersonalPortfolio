@@ -38,6 +38,9 @@ const fr = {
   'skipLink.label': 'Aller au contenu',
   // Name of the header menu for screen readers: "navigation, Principale".
   'nav.label': 'Principale',
+  // Breadcrumb at the top of detail pages: "Accueil › Projets".
+  'breadcrumb.label': "Fil d'Ariane",
+  'breadcrumb.home': 'Accueil',
   'footer.sourceCode': 'Code source du site',
   // Before the start month of something still going on: "depuis sept. 2025".
   'period.since': 'depuis',
@@ -90,6 +93,8 @@ const en: Record<UiKey, string> = {
   'notFound.backHome': 'Back to the home page',
   'skipLink.label': 'Skip to content',
   'nav.label': 'Main',
+  'breadcrumb.label': 'Breadcrumb',
+  'breadcrumb.home': 'Home',
   'footer.sourceCode': 'Source code of this site',
   'period.since': 'since',
   'kind.project': 'Project',

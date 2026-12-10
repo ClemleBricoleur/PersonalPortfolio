@@ -1,0 +1,70 @@
+---
+// Breadcrumb: where a detail page sits in the site, "Accueil › Projets". The
+// page itself is not repeated at the end: its h1 comes right after. A labelled
+// <nav> around an ordered list, as in the ARIA Authoring Practices pattern.
+// https://www.w3.org/WAI/ARIA/apg/patterns/breadcrumb/
+import { getRelativeLocaleUrl } from 'astro:i18n';
+import { sectionUrl, type Section } from '../i18n/paths';
+import { useTranslations, type Lang } from '../i18n/ui';
+
+interface Props {
+  lang: Lang;
+  /** The list page this page belongs to. */
+  section: Section;
+}
+
+const { lang, section } = Astro.props;
+const t = useTranslations(lang);
+
+const items = [
+  { href: getRelativeLocaleUrl(lang), label: t('breadcrumb.home') },
+  { href: sectionUrl(lang, section), label: t(`section.${section}`) },
+];
+---
+
+<nav class="breadcrumb" aria-label={t('breadcrumb.label')}>
+  <ol>
+    {items.map(({ href, label }) => (
+      <li>
+        <a href={href}>{label}</a>
+      </li>
+    ))}
+  </ol>
+</nav>
+
+<style>
+  ol {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    padding: 0;
+    list-style: none;
+    font-size: var(--step--1);
+  }
+
+  /*
+   * The separator is drawn by CSS, not written in the HTML. After the slash
+   * comes its alternative text, here empty: screen readers skip it and only
+   * announce "list, 2 items". The first line is a fallback for browsers that
+   * do not know that syntax yet.
+   * https://developer.mozilla.org/en-US/docs/Web/CSS/content#alternative_text
+   */
+  li + li::before {
+    content: '›';
+    content: '›' / '';
+    margin-inline: var(--space-2);
+    color: var(--color-text-muted);
+  }
+
+  /* Quieter than the page's links: it is a way back, not the content.
+     Padding makes each link at least 24px tall (WCAG 2.5.8). */
+  a {
+    display: inline-block;
+    padding-block: var(--space-1);
+    color: var(--color-text-muted);
+  }
+
+  a:hover {
+    color: var(--color-accent);
+  }
+</style>

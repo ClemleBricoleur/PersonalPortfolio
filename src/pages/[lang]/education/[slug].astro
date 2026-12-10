@@ -40,7 +40,7 @@ const projects = await projectsOf(education.id);
 const { previous, next } = neighbors(await allEducation(), education.id);
 ---
 
-<DetailLayout lang={lang} title={school} description={summary[lang]}>
+<DetailLayout lang={lang} title={school} description={summary[lang]} section="education">
   <DetailHeader
     kind={t('kind.education')}
     period={formatPeriod(education.data.startDate, education.data.endDate, lang)}

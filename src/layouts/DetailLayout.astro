@@ -3,7 +3,9 @@
 // base layout around a centered article, with large gaps between its parts
 // (header, body, related lists, pager). Layouts nest like any component.
 // https://docs.astro.build/en/basics/layouts/#nesting-layouts
+import Breadcrumb from '../components/Breadcrumb.astro';
 import { site } from '../config/site';
+import type { Section } from '../i18n/paths';
 import type { Lang } from '../i18n/ui';
 import BaseLayout from './BaseLayout.astro';
 
@@ -12,20 +14,46 @@ interface Props {
   /** Name of the page; the site name is added after it in the browser tab. */
   title: string;
   description: string;
+  /** The list page this page belongs to, shown in the breadcrumb. Places have none. */
+  section?: Section | undefined;
 }
 
-const { lang, title, description } = Astro.props;
+const { lang, title, description, section } = Astro.props;
 ---
 
 <BaseLayout lang={lang} title={`${title} · ${site.name}`} description={description}>
-  <article class="container detail flow">
-    <slot />
-  </article>
+  <div class="container detail">
+    {/* Outside the <article>: the breadcrumb is site navigation, not part
+         of the entry's content. */}
+    {section && (
+      <div class="trail">
+        <Breadcrumb lang={lang} section={section} />
+      </div>
+    )}
+    <article class="content flow">
+      <slot />
+    </article>
+  </div>
 </BaseLayout>
 
 <style>
   .detail {
+    padding-block-end: var(--space-section);
+  }
+
+  /* The content starts 48px under the header, like on the list pages… */
+  .content {
     --flow-space: var(--space-12);
-    padding-block: var(--space-12) var(--space-section);
+    padding-block-start: var(--space-12);
+  }
+
+  /* …unless a breadcrumb sits above it: 24px under the header, 32px above
+     the content. */
+  .trail {
+    padding-block-start: var(--space-6);
+  }
+
+  .trail + .content {
+    padding-block-start: var(--space-8);
   }
 </style>

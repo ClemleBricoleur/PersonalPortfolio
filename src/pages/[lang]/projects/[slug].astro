@@ -45,7 +45,7 @@ const { previous, next } = neighbors(await allProjects(), project.id);
 const repoOnGitHub = repo !== undefined && new URL(repo).hostname === 'github.com';
 ---
 
-<DetailLayout lang={lang} title={title[lang]} description={summary[lang]}>
+<DetailLayout lang={lang} title={title[lang]} description={summary[lang]} section="projects">
   <DetailHeader
     kind={t('kind.project')}
     period={formatPeriod(project.data.startDate, project.data.endDate, lang)}
