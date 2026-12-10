@@ -1,0 +1,107 @@
+---
+// Top of a detail page: what it is and when (the kicker), its title, an
+// optional subtitle (the role of an internship, the program of an education)
+// and the summary. Links passed in the "actions" slot (source code, live
+// site…) come last.
+interface Props {
+  /** Kind of entry, in the page language: "Projet", "Stage"… */
+  kind: string;
+  /** Formatted period ("sept.–déc. 2023"); places have none. */
+  period?: string | undefined;
+  title: string;
+  subtitle?: string | undefined;
+  summary?: string | undefined;
+}
+
+const { kind, period, title, subtitle, summary } = Astro.props;
+
+// Astro.slots.has() is true as soon as the page writes something in the slot,
+// even an expression that renders nothing ({repo && …} for a project without
+// a repository). Rendering the slot tells whether it really holds HTML, so no
+// empty <div> is shipped.
+const actions: string = Astro.slots.has('actions')
+  ? (await Astro.slots.render('actions')).trim()
+  : '';
+---
+
+<header class="detail-header flow">
+  {/*
+    <hgroup>: a heading and the lines that belong to it. The kicker and the
+    subtitle stay paragraphs, so the page outline only holds the <h1>.
+    https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/hgroup
+  */}
+  <hgroup class="flow">
+    {/*
+      The dot is for the eyes only; screen readers get a comma instead
+      ("Projet, depuis sept. 2025"). Neither relies on a space in the source,
+      which the HTML compression may remove between tags.
+    */}
+    <p class="kicker">
+      {kind}
+      {period && (
+        <>
+          <span class="separator" aria-hidden="true">
+            ·
+          </span>
+          <span class="visually-hidden">, </span>
+          {period}
+        </>
+      )}
+    </p>
+    <h1>{title}</h1>
+    {subtitle && <p class="subtitle">{subtitle}</p>}
+  </hgroup>
+  {summary && <p class="summary">{summary}</p>}
+  {/* set:html inserts the HTML that Astro has just rendered (and escaped) from
+       the page's own components: nothing in it comes from outside. */}
+  {actions && <div class="actions" set:html={actions} />}
+</header>
+
+<style>
+  .detail-header {
+    --flow-space: var(--space-6);
+  }
+
+  hgroup {
+    --flow-space: var(--space-2);
+  }
+
+  /* Small, spaced capitals in the accent color: a label, not a heading. */
+  .kicker {
+    color: var(--color-accent);
+    font-size: var(--step--1);
+    font-weight: var(--weight-bold);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  .separator {
+    margin-inline: 0.5em;
+  }
+
+  /* One step below the home page's h1: the hero name stays the largest text
+     of the site. */
+  h1 {
+    font-size: var(--step-4);
+  }
+
+  /* Same look as the role under the name in the hero. */
+  .subtitle {
+    color: var(--color-text-muted);
+    font-family: var(--font-heading);
+    font-size: var(--step-2);
+    font-weight: var(--weight-heading);
+    line-height: var(--leading-tight);
+  }
+
+  .summary {
+    max-inline-size: 60ch; /* ch follows this element's larger font size */
+    font-size: var(--step-1);
+  }
+
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+  }
+</style>

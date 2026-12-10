@@ -1,0 +1,36 @@
+---
+// One name/value pair of a <FactList />: the label is the name, the slot is
+// the value (text, a link, a list…).
+interface Props {
+  label: string;
+}
+
+const { label } = Astro.props;
+---
+
+{/* A <div> may wrap a <dt> and its <dd> inside a <dl>: it gives each pair a box to style. */}
+<div class="fact">
+  <dt>{label}</dt>
+  <dd>
+    <slot />
+  </dd>
+</div>
+
+<style>
+  .fact {
+    display: grid;
+    gap: var(--space-1);
+    padding-block: var(--space-3);
+  }
+
+  /* A thin line between pairs, none above the first. */
+  .fact + .fact {
+    border-block-start: 1px solid var(--color-border);
+  }
+
+  dt {
+    color: var(--color-text-muted);
+    font-size: var(--step--1);
+    font-weight: var(--weight-bold);
+  }
+</style>
