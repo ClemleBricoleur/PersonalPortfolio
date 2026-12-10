@@ -1,0 +1,71 @@
+---
+// Internship page, built once per language and per internship:
+// /fr/internships/giro/, /en/internships/giro/…
+// Work done during an internship is told here, never as a separate project.
+import type { InferGetStaticPropsType } from 'astro';
+import DetailBody from '../../../components/DetailBody.astro';
+import DetailHeader from '../../../components/DetailHeader.astro';
+import Fact from '../../../components/Fact.astro';
+import FactList from '../../../components/FactList.astro';
+import Pager from '../../../components/Pager.astro';
+import Prose from '../../../components/Prose.astro';
+import StackList from '../../../components/StackList.astro';
+import { entryUrl, getEntryStaticPaths } from '../../../i18n/paths';
+import { useTranslations } from '../../../i18n/ui';
+import DetailLayout from '../../../layouts/DetailLayout.astro';
+import { getProse, resolve } from '../../../lib/content';
+import { formatPeriod } from '../../../lib/dates';
+import { placeName, toLink } from '../../../lib/display';
+import { allInternships, neighbors } from '../../../lib/graph';
+
+export async function getStaticPaths() {
+  return getEntryStaticPaths(await allInternships());
+}
+
+type Props = InferGetStaticPropsType<typeof getStaticPaths>;
+
+const { lang, entry: internship } = Astro.props;
+const t = useTranslations(lang);
+const { company, role, summary, stack } = internship.data;
+
+// Both written on the internship (it is the child of the relation). Its place
+// is its own: an internship is not always in the school's city.
+const education = await resolve(internship.data.education);
+const place = await resolve(internship.data.location);
+
+const { Content } = await getProse(internship, lang);
+const { previous, next } = neighbors(await allInternships(), internship.id);
+---
+
+<DetailLayout lang={lang} title={`${company}, ${role[lang]}`} description={summary[lang]}>
+  <DetailHeader
+    kind={t('kind.internship')}
+    period={formatPeriod(internship.data.startDate, internship.data.endDate, lang)}
+    title={company}
+    subtitle={role[lang]}
+    summary={summary[lang]}
+  />
+
+  <DetailBody>
+    <FactList slot="facts">
+      <Fact label={t('fact.education')}>
+        <a href={entryUrl(lang, education)}>{education.data.school}</a>
+      </Fact>
+      <Fact label={t('fact.place')}>
+        <a href={entryUrl(lang, place)}>{placeName(place, lang)}</a>
+      </Fact>
+      <Fact label={t('fact.stack')}>
+        <StackList items={stack} />
+      </Fact>
+    </FactList>
+    <Prose>
+      <Content />
+    </Prose>
+  </DetailBody>
+
+  <Pager
+    lang={lang}
+    previous={previous && toLink(previous, lang)}
+    next={next && toLink(next, lang)}
+  />
+</DetailLayout>

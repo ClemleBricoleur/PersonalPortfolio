@@ -1,0 +1,90 @@
+---
+// An entry shown as a card: its name (the link), subtitle, period and summary.
+// The whole card is clickable through a single link: the link's ::after is
+// stretched over the card. No nested links, and screen readers hear one link
+// named after the entry instead of a whole paragraph.
+import type { Card } from '../lib/display';
+
+interface Props extends Card {
+  /** 2 when the cards sit right under the page's h1, 3 under a section's h2. */
+  headingLevel: 2 | 3;
+}
+
+const { href, title, subtitle, period, summary, headingLevel } = Astro.props;
+
+// A variable holding a tag name can be used as a tag: <Heading> renders h2 or h3.
+const Heading = headingLevel === 2 ? 'h2' : 'h3';
+---
+
+<div class="card">
+  <Heading class="title">
+    <a href={href}>{title}</a>
+  </Heading>
+  {subtitle && <p class="subtitle">{subtitle}</p>}
+  <p class="period">{period}</p>
+  <p class="summary">{summary}</p>
+</div>
+
+<style>
+  .card {
+    position: relative; /* the containing block of the stretched link */
+    display: grid;
+    align-content: start;
+    gap: var(--space-1);
+    padding: var(--space-6);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    transition: border-color var(--duration-fast) var(--ease-out);
+  }
+
+  .card:hover {
+    border-color: var(--color-accent);
+  }
+
+  .title {
+    font-size: var(--step-1);
+  }
+
+  .title a {
+    color: var(--color-accent);
+    text-decoration: none;
+  }
+
+  .card:hover .title a {
+    color: var(--color-accent-hover);
+  }
+
+  /* The stretched link: an empty box over the whole card. */
+  .title a::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: var(--radius-lg);
+  }
+
+  /* The focus ring goes around the card (the clickable area), not around
+     the title alone. */
+  .title a:focus-visible {
+    outline: none;
+  }
+
+  .title a:focus-visible::after {
+    outline: 2px solid var(--color-focus);
+    outline-offset: 2px;
+  }
+
+  .subtitle {
+    color: var(--color-text-muted);
+    font-weight: var(--weight-bold);
+    line-height: var(--leading-snug);
+  }
+
+  .period {
+    color: var(--color-text-muted);
+    font-size: var(--step--1);
+  }
+
+  .summary {
+    margin-block-start: var(--space-2);
+  }
+</style>

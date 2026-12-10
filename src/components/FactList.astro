@@ -1,0 +1,18 @@
+---
+// The key facts of an entry, as a description list: each <dt> names a fact
+// and its <dd> gives the value; screen readers announce name/value pairs.
+// Each pair is a <Fact /> passed in the slot.
+// https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/dl
+---
+
+<dl class="fact-list">
+  <slot />
+</dl>
+
+<style>
+  .fact-list {
+    padding: var(--space-2) var(--space-6);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+  }
+</style>

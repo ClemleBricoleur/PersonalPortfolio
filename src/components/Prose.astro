@@ -1,0 +1,33 @@
+---
+// Long text compiled from MDX (fr.mdx, en.mdx), passed in the slot as
+// <Content />. Its paragraphs and lists are created by that other component,
+// so the scoped styles below would not reach them: :global() opens the rules
+// to every element under .prose, and only there.
+// https://docs.astro.build/en/guides/styling/#global-styles
+---
+
+<div class="prose flow">
+  <slot />
+</div>
+
+<style>
+  .prose {
+    /* Set here, not inherited: a page that spaces its own sections with a
+       larger --flow-space would otherwise spread these paragraphs too. */
+    --flow-space: 1em;
+    max-inline-size: var(--measure);
+  }
+
+  .prose :global(:is(ul, ol)) {
+    padding-inline-start: 1.25em;
+  }
+
+  .prose :global(li + li) {
+    margin-block-start: var(--space-2);
+  }
+
+  .prose :global(h2) {
+    --flow-space: 1.5em;
+    font-size: var(--step-2);
+  }
+</style>

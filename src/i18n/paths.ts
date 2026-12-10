@@ -14,6 +14,38 @@ export function getLangStaticPaths() {
 }
 
 /**
+ * One entry per language and per content entry, for detail pages such as
+ * src/pages/[lang]/projects/[slug].astro: 2 languages × 4 projects = 8 pages.
+ * The entry itself goes in `props`, so the page does not read it again.
+ * Generic: the page receives the exact entry type it passed in.
+ */
+export function getEntryStaticPaths<T extends { id: string }>(entries: readonly T[]) {
+  return langs.flatMap((lang) =>
+    entries.map((entry) => ({ params: { lang, slug: entry.id }, props: { lang, entry } })),
+  );
+}
+
+/**
+ * URL segment of each collection that has detail pages. Places are stored in
+ * the `locations` collection but live under /places/.
+ */
+const segments = {
+  education: 'education',
+  internships: 'internships',
+  projects: 'projects',
+  locations: 'places',
+} as const;
+
+/**
+ * Address of an entry's page in a language. Takes an entry or a reference,
+ * since both carry `collection` and `id`:
+ * entryUrl('fr', project.data.education) → '/fr/education/ets-montreal/'
+ */
+export function entryUrl(lang: Lang, entry: { collection: keyof typeof segments; id: string }) {
+  return getRelativeLocaleUrl(lang, `${segments[entry.collection]}/${entry.id}`);
+}
+
+/**
  * The same page in another language.
  * localizePath('/fr/projects/acme/', 'en') → '/en/projects/acme/'
  * localizePath('/fr/', 'en') → '/en/'

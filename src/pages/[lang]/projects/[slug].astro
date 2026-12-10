@@ -1,0 +1,89 @@
+---
+// Project page, built once per language and per project: /fr/projects/algoets/,
+// /en/projects/algoets/… With two parameters in the path ([lang] and [slug]),
+// getStaticPaths() must list every pair at build time.
+// https://docs.astro.build/en/guides/routing/#dynamic-routes
+import type { InferGetStaticPropsType } from 'astro';
+import ButtonLink from '../../../components/ButtonLink.astro';
+import DetailBody from '../../../components/DetailBody.astro';
+import DetailHeader from '../../../components/DetailHeader.astro';
+import Fact from '../../../components/Fact.astro';
+import FactList from '../../../components/FactList.astro';
+import Pager from '../../../components/Pager.astro';
+import Prose from '../../../components/Prose.astro';
+import StackList from '../../../components/StackList.astro';
+import { entryUrl, getEntryStaticPaths } from '../../../i18n/paths';
+import { useTranslations } from '../../../i18n/ui';
+import GitHubIcon from '../../../icons/github.svg';
+import DetailLayout from '../../../layouts/DetailLayout.astro';
+import { getProse, resolve } from '../../../lib/content';
+import { formatPeriod } from '../../../lib/dates';
+import { placeName, toLink } from '../../../lib/display';
+import { allProjects, neighbors } from '../../../lib/graph';
+
+export async function getStaticPaths() {
+  return getEntryStaticPaths(await allProjects());
+}
+
+type Props = InferGetStaticPropsType<typeof getStaticPaths>;
+
+const { lang, entry: project } = Astro.props;
+const t = useTranslations(lang);
+const { title, summary, stack, repo, url } = project.data;
+
+// Neighbours in the graph. resolve() throws on a broken reference, which
+// stops the build instead of publishing a page with a dead link.
+const education = await resolve(project.data.education);
+// A project stores no place: it is the place of its education.
+const place = await resolve(education.data.location);
+
+// The long text in this language; a missing fr.mdx or en.mdx stops the build.
+const { Content } = await getProse(project, lang);
+
+const { previous, next } = neighbors(await allProjects(), project.id);
+
+const repoOnGitHub = repo !== undefined && new URL(repo).hostname === 'github.com';
+---
+
+<DetailLayout lang={lang} title={title[lang]} description={summary[lang]}>
+  <DetailHeader
+    kind={t('kind.project')}
+    period={formatPeriod(project.data.startDate, project.data.endDate, lang)}
+    title={title[lang]}
+    summary={summary[lang]}
+  >
+    {/* DetailHeader leaves the block out when neither link exists. */}
+    <Fragment slot="actions">
+      {repo && (
+        <ButtonLink href={repo}>
+          {repoOnGitHub && <GitHubIcon aria-hidden="true" />}
+          {t('project.repo')}
+        </ButtonLink>
+      )}
+      {url && <ButtonLink href={url}>{t('project.live')}</ButtonLink>}
+    </Fragment>
+  </DetailHeader>
+
+  <DetailBody>
+    <FactList slot="facts">
+      <Fact label={t('fact.education')}>
+        <a href={entryUrl(lang, education)}>{education.data.school}</a>
+      </Fact>
+      <Fact label={t('fact.place')}>
+        <a href={entryUrl(lang, place)}>{placeName(place, lang)}</a>
+      </Fact>
+      <Fact label={t('fact.stack')}>
+        <StackList items={stack} />
+      </Fact>
+    </FactList>
+    <Prose>
+      <Content />
+    </Prose>
+  </DetailBody>
+
+  <Pager
+    lang={lang}
+    previous={previous && toLink(previous, lang)}
+    next={next && toLink(next, lang)}
+  />
+</DetailLayout>

@@ -1,0 +1,47 @@
+---
+// Body of a detail page: the key facts (the "facts" slot) and the long text
+// (the default slot). Phones get one column, facts first: a recruiter scans
+// them before reading. From 64rem (1024px) wide, the text keeps a reading
+// width on the left and the facts move to a column on the right.
+// Named slots: https://docs.astro.build/en/basics/astro-components/#named-slots
+---
+
+<div class="detail-body">
+  {Astro.slots.has('facts') && (
+    <div class="facts">
+      <slot name="facts" />
+    </div>
+  )}
+  <div class="text">
+    <slot />
+  </div>
+</div>
+
+<style>
+  .detail-body {
+    display: grid;
+    gap: var(--space-8);
+  }
+
+  /* A media query cannot read custom properties: 64rem is written as is. */
+  @media (min-width: 64rem) {
+    .detail-body {
+      grid-template-columns: minmax(0, var(--measure)) minmax(16rem, 20rem);
+      justify-content: space-between;
+      align-items: start;
+      column-gap: var(--space-12);
+    }
+
+    /* Both on the first row: the facts come first in the source (and in the
+       reading order on phones) but sit in the second column. */
+    .facts {
+      grid-row: 1;
+      grid-column: 2;
+    }
+
+    .text {
+      grid-row: 1;
+      grid-column: 1;
+    }
+  }
+</style>

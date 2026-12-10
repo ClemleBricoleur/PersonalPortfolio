@@ -37,6 +37,29 @@ const fr = {
   'notFound.backHome': "Retour à l'accueil",
   'skipLink.label': 'Aller au contenu',
   'footer.sourceCode': 'Code source du site',
+  // Before the start month of something still going on: "depuis sept. 2025".
+  'period.since': 'depuis',
+  // Detail pages: what kind of entry this is, above its title.
+  'kind.project': 'Projet',
+  'kind.internship': 'Stage',
+  'kind.education': 'Formation',
+  'kind.place': 'Lieu',
+  // Headings of the lists of related entries (and, later, of the menu).
+  'section.education': 'Formations',
+  'section.internships': 'Stages',
+  'section.projects': 'Projets',
+  // Search result summary of a place page, after "Montréal, Canada.".
+  'place.description': 'Formations, stages et projets liés à ce lieu.',
+  // Labels of the key facts box on detail pages.
+  'fact.education': 'Formation',
+  'fact.place': 'Lieu',
+  'fact.stack': 'Technologies',
+  'project.repo': 'Code source',
+  'project.live': 'Voir en ligne',
+  // Links to the previous and next entries, at the bottom of detail pages.
+  'pager.label': 'Précédent et suivant',
+  'pager.previous': 'Précédent',
+  'pager.next': 'Suivant',
 } as const;
 
 export type UiKey = keyof typeof fr;
@@ -56,6 +79,23 @@ const en: Record<UiKey, string> = {
   'notFound.backHome': 'Back to the home page',
   'skipLink.label': 'Skip to content',
   'footer.sourceCode': 'Source code of this site',
+  'period.since': 'since',
+  'kind.project': 'Project',
+  'kind.internship': 'Internship',
+  'kind.education': 'Education',
+  'kind.place': 'Place',
+  'section.education': 'Education',
+  'section.internships': 'Internships',
+  'section.projects': 'Projects',
+  'place.description': 'Education, internships and projects tied to this place.',
+  'fact.education': 'Education',
+  'fact.place': 'Place',
+  'fact.stack': 'Technologies',
+  'project.repo': 'Source code',
+  'project.live': 'See it live',
+  'pager.label': 'Previous and next',
+  'pager.previous': 'Previous',
+  'pager.next': 'Next',
 };
 
 // `satisfies` checks that every language has its strings, without widening the type.

@@ -1,0 +1,109 @@
+---
+// Links to the previous and next entries of the same kind, in chronological
+// order, at the bottom of a detail page. Nothing is rendered when both are
+// missing; a missing side leaves its place empty.
+import { useTranslations, type Lang } from '../i18n/ui';
+
+interface Link {
+  href: string;
+  title: string;
+}
+
+interface Props {
+  lang: Lang;
+  previous?: Link | undefined;
+  next?: Link | undefined;
+}
+
+const { lang, previous, next } = Astro.props;
+const t = useTranslations(lang);
+---
+
+{(previous || next) && (
+  <nav class="pager" aria-label={t('pager.label')}>
+    {/* rel="prev" / rel="next": the relation between the pages, for
+          browsers and search engines. The arrows are decorative. */}
+    {previous && (
+      <a class="pager-link previous" href={previous.href} rel="prev">
+        <span class="direction">
+          <span aria-hidden="true">←</span>
+          {t('pager.previous')}
+        </span>
+        <span class="title">{previous.title}</span>
+      </a>
+    )}
+    {next && (
+      <a class="pager-link next" href={next.href} rel="next">
+        <span class="direction">
+          {t('pager.next')}
+          <span aria-hidden="true">→</span>
+        </span>
+        <span class="title">{next.title}</span>
+      </a>
+    )}
+  </nav>
+)}
+
+<style>
+  .pager {
+    display: grid;
+    gap: var(--space-4);
+    padding-block-start: var(--space-8);
+    border-block-start: 1px solid var(--color-border);
+  }
+
+  @media (min-width: 40rem) {
+    .pager {
+      grid-template-columns: 1fr 1fr;
+    }
+
+    /* Always in the right column, even when there is no previous link, and
+       aligned on its outer edge. On one column, both stay left-aligned. */
+    .next {
+      grid-column: 2;
+      text-align: end;
+    }
+
+    .next .direction {
+      justify-content: end;
+    }
+  }
+
+  /* The whole box is the link: a large target, easy to hit on a phone.
+     Its two parts are grid items, so they stack; browsers also give the link
+     a readable name with a space between them ("Précédent Jeu d'aventure…"). */
+  .pager-link {
+    display: grid;
+    gap: var(--space-1);
+    padding: var(--space-4) var(--space-6);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    color: var(--color-text);
+    text-decoration: none;
+    transition: border-color var(--duration-fast) var(--ease-out);
+  }
+
+  .pager-link:hover {
+    border-color: var(--color-accent);
+  }
+
+  .direction {
+    display: inline-flex;
+    gap: var(--space-2);
+    color: var(--color-text-muted);
+    font-size: var(--step--1);
+    font-weight: var(--weight-bold);
+  }
+
+  .title {
+    color: var(--color-accent);
+    font-family: var(--font-heading);
+    font-size: var(--step-1);
+    font-weight: var(--weight-heading);
+    line-height: var(--leading-tight);
+  }
+
+  .pager-link:hover .title {
+    color: var(--color-accent-hover);
+  }
+</style>
