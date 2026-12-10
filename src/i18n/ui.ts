@@ -25,9 +25,9 @@ export function isLang(value: string): value is Lang {
 const fr = {
   'site.title': 'Développeur logiciel',
   'home.description':
-    'Portfolio de développeur logiciel : projets, stages et voyages scolaires, reliés sur un globe interactif.',
+    'Portfolio de développeur logiciel : projets, stages et formations, reliés sur un globe interactif.',
   'hero.pitch':
-    "Formé en génie logiciel à l'ÉTS, je conçois des applications fiables, du back-end Java aux interfaces web en TypeScript. Trois stages, à Montréal et à Nantes, m'ont appris à travailler en équipe Agile, de l'analyse des besoins à la livraison.",
+    "Formé en génie logiciel à l'ÉTS, je conçois des applications fiables, du back-end Java aux interfaces web en TypeScript. Quatre stages, à Montréal et à Nantes, m'ont appris à travailler en équipe Agile, de l'analyse des besoins à la livraison.",
   'hero.downloadCv': 'Télécharger mon CV',
   // Label of this language's résumé when offered from a page in another
   // language, so it is written in its own language (like the language switcher).
@@ -46,9 +46,9 @@ export type UiKey = keyof typeof fr;
 const en: Record<UiKey, string> = {
   'site.title': 'Software Developer',
   'home.description':
-    'Software developer portfolio: projects, internships and school trips, connected on an interactive globe.',
+    'Software developer portfolio: projects, internships and education, connected on an interactive globe.',
   'hero.pitch':
-    'Trained in software engineering at ÉTS Montréal, I build reliable applications, from Java back ends to TypeScript web interfaces. Three internships in Montreal and Nantes taught me to work in Agile teams, from requirements analysis to delivery.',
+    'Trained in software engineering at ÉTS Montréal, I build reliable applications, from Java back ends to TypeScript web interfaces. Four internships in Montreal and Nantes taught me to work in Agile teams, from requirements analysis to delivery.',
   'hero.downloadCv': 'Download my résumé',
   'hero.cvVersion': 'English version',
   'notFound.title': 'Page not found',

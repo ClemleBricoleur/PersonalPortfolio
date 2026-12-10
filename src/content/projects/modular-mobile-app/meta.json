@@ -1,0 +1,10 @@
+{
+  "title": { "fr": "Application mobile modulaire", "en": "Modular mobile app" },
+  "summary": {
+    "fr": "Une application mobile en React et Tailwind CSS, sans Expo pour garder la main sur la configuration native, bâtie sur des composants réutilisables.",
+    "en": "A mobile app in React and Tailwind CSS, without Expo to keep full control of the native setup, built from reusable components."
+  },
+  "education": "ets-montreal",
+  "startDate": "2025-01",
+  "stack": ["React", "Tailwind CSS"]
+}

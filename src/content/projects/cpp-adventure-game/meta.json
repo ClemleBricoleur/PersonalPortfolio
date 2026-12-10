@@ -1,0 +1,12 @@
+{
+  "title": { "fr": "Jeu d'aventure en C++", "en": "C++ adventure game" },
+  "summary": {
+    "fr": "Un jeu codé de zéro avec un ami pendant quatre mois : on avance dans l'histoire en battant des monstres.",
+    "en": "A game built from scratch with a friend over four months: you move through the story by defeating monsters."
+  },
+  "education": "ets-montreal",
+  "startDate": "2024-01",
+  "endDate": "2024-04",
+  "stack": ["C++", "SFML"],
+  "featured": true
+}

@@ -1,0 +1,14 @@
+{
+  "school": "École de technologie supérieure (ÉTS)",
+  "program": {
+    "fr": "Baccalauréat en génie logiciel",
+    "en": "Bachelor's degree in Software Engineering"
+  },
+  "summary": {
+    "fr": "Une entente avec l'IUT de Nantes m'a mené à Montréal : j'y ai approfondi mes acquis, et les projets d'équipe m'ont appris à m'adapter.",
+    "en": "An agreement with IUT de Nantes brought me to Montreal, where I deepened my skills and team projects taught me to adapt."
+  },
+  "location": "montreal",
+  "startDate": "2022-09",
+  "endDate": "2026-12"
+}

@@ -1,0 +1,11 @@
+{
+  "title": { "fr": "AlgoETS : plateforme de trading", "en": "AlgoETS: trading platform" },
+  "summary": {
+    "fr": "Au club de trading algorithmique de l'ÉTS, contribution à une plateforme de trading : interface en TypeScript, moteur d'exécution en Python, données de marché en temps réel.",
+    "en": "At ÉTS's algorithmic trading club, I contribute to a trading platform: TypeScript interface, Python execution engine, real-time market data."
+  },
+  "education": "ets-montreal",
+  "startDate": "2025-09",
+  "stack": ["TypeScript", "Python"],
+  "featured": true
+}
