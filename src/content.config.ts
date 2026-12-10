@@ -8,9 +8,11 @@
 // Relations are written once, on the child, like a foreign key in SQL:
 //   education  → location
 //   internship → education, location
-//   project    → education, internship (optional)
+//   project    → education
 // The other direction (the internships of an education…) is computed from
 // these fields in src/lib/, so adding a project only touches its own folder.
+// Work done during an internship is told on the internship's page, never as
+// a project: that is why a project has no link to an internship.
 
 import { defineCollection, reference } from 'astro:content';
 import { file, glob } from 'astro/loaders';
@@ -141,12 +143,6 @@ const projects = defineCollection({
         title: localized,
         summary: localized,
         education: reference('education'),
-        /**
-         * Set when the project was built during an internship. Its education
-         * must then be the internship's. Zod sees one file at a time, so this
-         * rule needs code that reads both collections (src/lib/, with the pages).
-         */
-        internship: reference('internships').optional(),
         startDate: month,
         endDate: month.optional(),
         stack: z.array(text).min(1),
