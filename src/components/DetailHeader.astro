@@ -3,6 +3,8 @@
 // optional subtitle (the role of an internship, the program of an education)
 // and the summary. Links passed in the "actions" slot (source code, live
 // site…) come last.
+import Separator from './Separator.astro';
+
 interface Props {
   /** Kind of entry, in the page language: "Projet", "Stage"… */
   kind: string;
@@ -31,19 +33,12 @@ const actions: string = Astro.slots.has('actions')
     https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/hgroup
   */}
   <hgroup class="flow">
-    {/*
-      The dot is for the eyes only; screen readers get a comma instead
-      ("Projet, depuis sept. 2025"). Neither relies on a space in the source,
-      which the HTML compression may remove between tags.
-    */}
+    {/* Screen readers hear "Projet, depuis sept. 2025" (see Separator). */}
     <p class="kicker">
       {kind}
       {period && (
         <>
-          <span class="separator" aria-hidden="true">
-            ·
-          </span>
-          <span class="visually-hidden">, </span>
+          <Separator />
           {period}
         </>
       )}
@@ -73,10 +68,6 @@ const actions: string = Astro.slots.has('actions')
     font-weight: var(--weight-bold);
     letter-spacing: 0.06em;
     text-transform: uppercase;
-  }
-
-  .separator {
-    margin-inline: 0.5em;
   }
 
   /* One step below the home page's h1: the hero name stays the largest text

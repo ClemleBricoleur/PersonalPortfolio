@@ -1,0 +1,18 @@
+---
+// The dot between two pieces of a short line: "Stage · sept.–déc. 2023".
+// The dot is for the eyes only; screen readers get a comma instead
+// ("Stage, sept.–déc. 2023"), so the two pieces are not read as one. Neither
+// relies on a space in the source, which the HTML compression may remove
+// between tags: the margin makes the visual gap.
+---
+
+<span class="separator" aria-hidden="true">
+  ·
+</span>
+<span class="visually-hidden">, </span>
+
+<style>
+  .separator {
+    margin-inline: 0.5em;
+  }
+</style>
