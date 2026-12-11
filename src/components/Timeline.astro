@@ -1,0 +1,294 @@
+---
+// Home page section: the journey as a timeline, oldest first. Each school
+// opens a chapter (start year, name, program, place and period), followed by
+// the internships done during it, on the same rail. A summary: every entry
+// links to its page for the details.
+//
+// Structure: nested ordered lists, because the order is the meaning. Screen
+// readers announce "list, 4 items", then "list, 3 items" inside the ÉTS
+// chapter. The rail and the dots are pure CSS decoration.
+import { useTranslations, type Lang } from '../i18n/ui';
+import { resolve } from '../lib/content';
+import { formatPeriod } from '../lib/dates';
+import { placeName, toLink } from '../lib/display';
+import { journey } from '../lib/graph';
+import Separator from './Separator.astro';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+
+// Everything the template shows, computed here so the markup stays simple.
+// Promise.all: the places of the four schools are resolved together.
+const chapters = await Promise.all(
+  (await journey()).map(async ({ education, internships }) => ({
+    ...toLink(education, lang),
+    // In UTC, like every content date (see src/lib/dates.ts).
+    year: education.data.startDate.getUTCFullYear(),
+    program: education.data.program[lang],
+    place: placeName(await resolve(education.data.location), lang),
+    period: formatPeriod(education.data.startDate, education.data.endDate, lang),
+    internships: internships.map((internship) => ({
+      ...toLink(internship, lang),
+      role: internship.data.role[lang],
+      period: formatPeriod(internship.data.startDate, internship.data.endDate, lang),
+    })),
+  })),
+);
+---
+
+{/* No education: no section, rather than a heading over nothing. */}
+{chapters.length > 0 && (
+  <section class="journey">
+    <div class="container content">
+      <h2>{t('home.journey')}</h2>
+      <ol class="timeline">
+        {chapters.map((chapter) => (
+          <li class="chapter">
+            {/* For the eyes, to scan the years: the period below already says
+                it, so screen readers skip it instead of hearing it twice. */}
+            <p class="year" aria-hidden="true">
+              {chapter.year}
+            </p>
+            <div class="head">
+              <h3 class="school">
+                <a href={chapter.href}>{chapter.title}</a>
+              </h3>
+              <p class="program">{chapter.program}</p>
+              <p class="meta">
+                {chapter.place}
+                <Separator />
+                {chapter.period}
+              </p>
+            </div>
+            {chapter.internships.length > 0 && (
+              <ol class="events">
+                {chapter.internships.map((internship) => (
+                  <li class="event">
+                    {/* Same kicker as the internship's own page. The word
+                        "Stage" tells the kind: the dot's shape alone could not
+                        (WCAG 1.4.1, information must not rely on looks only). */}
+                    <p class="kicker">
+                      {t('kind.internship')}
+                      <Separator />
+                      {internship.period}
+                    </p>
+                    <p class="company">
+                      <a href={internship.href}>{internship.title}</a>
+                    </p>
+                    <p class="role">{internship.role}</p>
+                  </li>
+                ))}
+              </ol>
+            )}
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+)}
+
+<style>
+  .journey {
+    padding-block-end: var(--space-section);
+  }
+
+  .content {
+    display: grid;
+    gap: var(--space-6);
+  }
+
+  /*
+   * The grid of the whole timeline. Mobile: two columns, the rail and the
+   * content; the year sits above the school's name. From 48rem: a third
+   * column on the left holds the years, as on a résumé.
+   * Named lines ([rail], [content]) let children say "go in the rail column"
+   * instead of counting columns.
+   */
+  .timeline {
+    --rail-size: var(--space-6); /* room for the largest dot and its halo */
+    --dot-size: 0.875rem; /* 14px: a school */
+    --dot-size-small: 0.625rem; /* 10px: an internship */
+    /* Height of the first line of a chapter and of an internship: each dot is
+       centered on it. They match the line-height set on .year, .school and
+       .kicker below. */
+    --title-line: calc(var(--step-1) * var(--leading-tight));
+    --kicker-line: calc(var(--step--1) * var(--leading-snug));
+
+    position: relative; /* the reference box of the rail (::before) */
+    display: grid;
+    grid-template-columns: [rail] var(--rail-size) [content] minmax(0, 1fr);
+    column-gap: var(--space-4);
+    row-gap: var(--space-12);
+    padding: 0;
+    list-style: none;
+  }
+
+  /*
+   * The rail: one line behind the whole list. An absolutely positioned child
+   * of a grid uses its grid area as its containing block: grid-column: rail
+   * puts the line in the rail column, and the auto margins center it there,
+   * with no offset to compute. It starts at the first dot and fades out after
+   * the last one: the journey goes on.
+   * https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_grid_layout/Grid_layout_and_positioning
+   */
+  .timeline::before {
+    content: '';
+    position: absolute;
+    grid-column: rail;
+    inset-block: calc(var(--title-line) / 2) 0;
+    inset-inline: 0;
+    inline-size: 2px;
+    margin-inline: auto;
+    background-image: linear-gradient(
+      var(--color-border) calc(100% - var(--space-16)),
+      transparent
+    );
+  }
+
+  /*
+   * subgrid: a chapter, its list of internships and each internship reuse
+   * the columns of .timeline instead of defining their own. An internship
+   * nested two levels down can then place its dot in the same rail column as
+   * the schools, at the exact same position.
+   * https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_grid_layout/Subgrid
+   */
+  .chapter,
+  .events,
+  .event {
+    display: grid;
+    grid-column: 1 / -1;
+    grid-template-columns: subgrid;
+  }
+
+  .year {
+    grid-row: 1;
+    grid-column: content;
+    color: var(--color-text-muted);
+    font-family: var(--font-heading);
+    font-size: var(--step-1);
+    font-weight: var(--weight-heading);
+    line-height: var(--leading-tight);
+    font-variant-numeric: tabular-nums; /* digits of equal width: years align */
+  }
+
+  .head {
+    grid-row: 2;
+    grid-column: content;
+  }
+
+  /* One step below the h3 default: the section heading stays larger. */
+  .school {
+    font-size: var(--step-1);
+  }
+
+  /* Each link stands on its own line, so it needs no underline to be found;
+     the underline comes back on hover as feedback. */
+  .school a,
+  .company a {
+    text-decoration: none;
+  }
+
+  .school a:hover,
+  .company a:hover {
+    text-decoration: underline;
+  }
+
+  /* The program and the role are subtitles: muted, like the subtitles of the
+     cards and of the detail pages. The names stay the first thing seen. */
+  .program,
+  .role,
+  .meta {
+    color: var(--color-text-muted);
+    line-height: var(--leading-snug);
+  }
+
+  .meta {
+    font-size: var(--step--1);
+  }
+
+  .events {
+    grid-row: 3;
+    row-gap: var(--space-6);
+    margin-block-start: var(--space-6);
+    padding: 0;
+    list-style: none;
+  }
+
+  .event > * {
+    grid-column: content;
+  }
+
+  /* Small spaced capitals, like the kicker of the detail pages, but muted:
+     the accent stays for the links and the dots. */
+  .kicker {
+    color: var(--color-text-muted);
+    font-size: var(--step--1);
+    font-weight: var(--weight-bold);
+    line-height: var(--leading-snug);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  .company {
+    font-weight: var(--weight-bold);
+  }
+
+  /* The dots: grid items of the rail column, on the first row, centered on
+     the first line of text. */
+  .chapter::after,
+  .event::after {
+    content: '';
+    /* Absolutely positioned boxes, such as the rail, are painted after the
+       boxes of the normal flow, so the line would cross the dots. A
+       positioned dot is painted in source order instead: after the rail,
+       which comes first. */
+    position: relative;
+    grid-row: 1;
+    grid-column: rail;
+    justify-self: center;
+    align-self: start;
+    border-radius: var(--radius-full);
+    /* A ring of the page color: the rail seems to stop around each dot. */
+    box-shadow: 0 0 0 var(--space-1) var(--color-bg);
+  }
+
+  .chapter::after {
+    inline-size: var(--dot-size);
+    block-size: var(--dot-size);
+    margin-block-start: calc((var(--title-line) - var(--dot-size)) / 2);
+    background-color: var(--color-accent);
+  }
+
+  /* Hollow and smaller: an internship belongs to the school above it. */
+  .event::after {
+    inline-size: var(--dot-size-small);
+    block-size: var(--dot-size-small);
+    margin-block-start: calc((var(--kicker-line) - var(--dot-size-small)) / 2);
+    border: 2px solid var(--color-accent);
+    background-color: var(--color-bg);
+  }
+
+  @media (width >= 48rem) {
+    .timeline {
+      grid-template-columns: [year] auto [rail] var(--rail-size) [content] minmax(0, 1fr);
+    }
+
+    /* The year moves to its own column, on the same line as the school. */
+    .year {
+      grid-column: year;
+      text-align: end;
+    }
+
+    .head {
+      grid-row: 1;
+    }
+
+    .events {
+      grid-row: 2;
+    }
+  }
+</style>

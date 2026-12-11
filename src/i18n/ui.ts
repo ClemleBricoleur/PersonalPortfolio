@@ -35,6 +35,8 @@ const fr = {
   // Home page section under the hero.
   'home.featured': 'Projets phares',
   'home.allProjects': 'Voir tous les projets',
+  // Heading of the home page timeline: schools and internships, oldest first.
+  'home.journey': 'Parcours',
   'notFound.title': 'Page introuvable',
   'notFound.text': "Cette page n'existe pas ou a été déplacée.",
   'notFound.backHome': "Retour à l'accueil",
@@ -93,6 +95,7 @@ const en: Record<UiKey, string> = {
   'hero.cvVersion': 'English version',
   'home.featured': 'Featured projects',
   'home.allProjects': 'See all projects',
+  'home.journey': 'Journey',
   'notFound.title': 'Page not found',
   'notFound.text': 'This page does not exist or has moved.',
   'notFound.backHome': 'Back to the home page',

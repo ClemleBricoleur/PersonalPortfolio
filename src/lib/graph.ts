@@ -137,6 +137,38 @@ export async function projectsAt(locationId: string) {
 }
 
 // ---------------------------------------------------------------------------
+// Journey (the timeline of the home page)
+// ---------------------------------------------------------------------------
+
+/**
+ * The journey, oldest first: every education, each with the internships done
+ * during it, oldest first too. Unlike the lists of cards, the timeline tells
+ * a story, so it reads in the order things happened.
+ * Returns [{ education, internships }, …]; the types are inferred.
+ */
+export async function journey() {
+  const [educations, internships] = await Promise.all([
+    allEducation(),
+    getCollection('internships'),
+  ]);
+
+  // One read of the collection, then one pass to sort it into groups:
+  // { 'iut-nantes': [credit-mutuel], 'ets-montreal': [giro, straumann, neosport] }.
+  // Object.groupBy (ES2024) builds that object from a key function.
+  // https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Object/groupBy
+  const byEducation = Object.groupBy(internships, (internship) => internship.data.education.id);
+
+  return educations.map((education) => ({
+    education,
+    // A school without internships has no key at all (the high school): its
+    // type is "array or undefined", and ?? [] turns undefined into "none".
+    // An internship whose education does not exist would be left out here,
+    // but its own page already fails the build (resolve() in content.ts).
+    internships: chronological(byEducation[education.id] ?? []),
+  }));
+}
+
+// ---------------------------------------------------------------------------
 // Places
 // ---------------------------------------------------------------------------
 
