@@ -1,0 +1,235 @@
+---
+// Home page section: the places of the journey on a globe. Each point is a
+// link to its place's page; hovering, focusing or tapping it shows a small
+// card of what happened there.
+//
+// Who does what:
+//   - the island (React) draws the globe and its points, and writes the
+//     active place in a shared store (globe/store.ts);
+//   - this component renders the cards as plain HTML, at build time;
+//   - the <script> below listens to the store and shows the right card
+//     next to its point.
+import { useTranslations, type Lang } from '../i18n/ui';
+import { formatPeriod } from '../lib/dates';
+import { formatCount, placeName } from '../lib/display';
+import {
+  buildGlobeData,
+  educationAt,
+  internshipsAt,
+  placesInOrder,
+  projectsAt,
+} from '../lib/graph';
+import { entryUrl } from '../i18n/paths';
+import { cardId } from './globe/data';
+import WebGLGlobe from './globe/WebGLGlobe';
+import PlaceCard from './PlaceCard.astro';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+
+const data = await buildGlobeData(lang);
+
+// One card per place: its schools, the time spent there, what was studied,
+// and how many internships and projects it holds.
+const cards = await Promise.all(
+  (await placesInOrder()).map(async (place) => {
+    const [education, internships, projects] = await Promise.all([
+      educationAt(place.id),
+      internshipsAt(place.id),
+      projectsAt(place.id),
+    ]);
+    // From the first start to the last end, internships included. An
+    // ongoing entry ends "never" (Infinity), like in lib/graph.ts.
+    const dated = [...education, ...internships];
+    const firstStart = Math.min(...dated.map((entry) => entry.data.startDate.getTime()));
+    const lastEnd = Math.max(
+      ...dated.map((entry) => entry.data.endDate?.getTime() ?? Number.POSITIVE_INFINITY),
+    );
+    const tags = [
+      ...(internships.length > 0 ? [formatCount(internships.length, 'internships', lang)] : []),
+      ...(projects.length > 0 ? [formatCount(projects.length, 'projects', lang)] : []),
+    ];
+    return {
+      place: place.id,
+      href: entryUrl(lang, place),
+      title: placeName(place, lang),
+      subtitle: education.map((entry) => entry.data.school).join(', '),
+      period: formatPeriod(
+        new Date(firstStart),
+        Number.isFinite(lastEnd) ? new Date(lastEnd) : undefined,
+        lang,
+      ),
+      summary: education.map((entry) => entry.data.program[lang]).join(' · '),
+      tags,
+    };
+  }),
+);
+---
+
+<section class="places">
+  <div class="container content">
+    <h2>{t('home.places')}</h2>
+    <p class="hint">{t('home.placesHint')}</p>
+
+    <div class="frame" data-globe-frame>
+      {/* rootMargin: start loading 200 px before the globe is on screen. */}
+      <WebGLGlobe
+        client:visible={{ rootMargin: '200px' }}
+        data={data}
+        labels={{ pause: t('globe.pause'), resume: t('globe.resume') }}
+      />
+      {cards.map((card) => (
+        <PlaceCard id={cardId(card.place)} {...card} />
+      ))}
+    </div>
+  </div>
+</section>
+
+<script>
+  // Shows the card of the active place next to its point.
+  import { $activePlace, isActive } from './globe/store';
+
+  /**
+   * Time left to the pointer to travel from a point to its card before the
+   * card goes away: content shown on hover must itself be hoverable
+   * (WCAG 1.4.13).
+   */
+  const HIDE_DELAY = 200;
+  /** Space between the edge of a point and its card, in pixels. */
+  const OFFSET = 8;
+
+  const clamp = (value: number, min: number, max: number) =>
+    Math.min(Math.max(value, min), Math.max(min, max));
+
+  /** Shows the card of the active place of this frame, and keeps it next to its point. */
+  function connectCards(frame: HTMLElement) {
+    const cards = new Map<string, HTMLElement>();
+    for (const card of frame.querySelectorAll<HTMLElement>('[data-card]')) {
+      cards.set(card.dataset.card ?? '', card);
+    }
+
+    let shown: { card: HTMLElement; place: string } | null = null;
+    let hideTimer = 0;
+    let request = 0;
+
+    /**
+     * Puts the card next to its point, never over it: to the right if it fits
+     * in the frame, else to the left, below or above. Below and above may go
+     * past the frame (on a phone, the card is as wide as the globe), as long
+     * as the card stays on screen. Coordinates are relative to the frame.
+     */
+    const place = (card: HTMLElement, point: HTMLElement) => {
+      const box = frame.getBoundingClientRect();
+      const dot = point.getBoundingClientRect();
+      const x = dot.left + dot.width / 2 - box.left;
+      const y = dot.top + dot.height / 2 - box.top;
+      const reach = dot.width / 2 + OFFSET;
+      const { offsetWidth: width, offsetHeight: height } = card;
+      const left = clamp(x - width / 2, 0, box.width - width);
+      const top = clamp(y - height / 2, 0, box.height - height);
+      // The visible part of the screen, in the frame's coordinates.
+      const screenTop = -box.top;
+      const screenBottom = window.innerHeight - box.top;
+      const fits = ([l, t]: [number, number]) =>
+        l >= 0 && l + width <= box.width && t >= screenTop && t + height <= screenBottom;
+      const below: [number, number] = [left, y + reach];
+      const candidates: [number, number][] = [
+        [x + reach, top],
+        [x - reach - width, top],
+        below,
+        [left, y - reach - height],
+      ];
+      const [l, t] = candidates.find(fits) ?? below;
+      card.style.translate = `${Math.round(l)}px ${Math.round(t)}px`;
+    };
+
+    /** Follows the point at every frame, while the globe turns or is dragged. */
+    const follow = () => {
+      if (!shown) return;
+      const point = frame.querySelector<HTMLElement>(`[data-place="${shown.place}"]`);
+      if (point) {
+        shown.card.toggleAttribute('data-behind', point.closest('[data-behind]') !== null);
+        place(shown.card, point);
+      }
+      request = requestAnimationFrame(follow);
+    };
+
+    const hide = () => {
+      cancelAnimationFrame(request);
+      if (shown) shown.card.hidden = true;
+      shown = null;
+    };
+
+    const show = (placeId: string) => {
+      const card = cards.get(placeId);
+      if (!card || shown?.card === card) return;
+      hide();
+      card.hidden = false;
+      shown = { card, place: placeId };
+      follow();
+    };
+
+    // subscribe() calls back at once with the current value, then on each change.
+    $activePlace.subscribe((active) => {
+      window.clearTimeout(hideTimer);
+      if (active) show(active.place);
+      // Nothing active: give the pointer time to reach the card.
+      else if (shown) hideTimer = window.setTimeout(hide, HIDE_DELAY);
+    });
+
+    // Hovering the card keeps its place active, so the card stays.
+    for (const [placeId, card] of cards) {
+      card.addEventListener('pointerenter', () =>
+        $activePlace.set({ place: placeId, turn: false }),
+      );
+      card.addEventListener('pointerleave', () => {
+        if (isActive(placeId)) $activePlace.set(null);
+      });
+    }
+  }
+
+  const frame = document.querySelector<HTMLElement>('[data-globe-frame]');
+  if (frame) connectCards(frame);
+
+  // Escape closes the card without moving the pointer or the focus (WCAG 1.4.13).
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape') $activePlace.set(null);
+  });
+
+  // A tap or a click anywhere but on a point or a card closes it too.
+  document.addEventListener('pointerdown', (event) => {
+    if (event.target instanceof Element && !event.target.closest('[data-place], [data-card]')) {
+      $activePlace.set(null);
+    }
+  });
+</script>
+
+<style>
+  .places {
+    padding-block-end: var(--space-section);
+  }
+
+  .content {
+    display: grid;
+    gap: var(--space-6);
+  }
+
+  .hint {
+    max-inline-size: 60ch;
+    color: var(--color-text-muted);
+  }
+
+  /* A square that holds the globe and its cards. Its size is set before
+     any JavaScript runs: nothing moves when the globe arrives. */
+  .frame {
+    position: relative;
+    inline-size: 100%;
+    max-inline-size: 32rem;
+    aspect-ratio: 1;
+    margin-inline: auto;
+  }
+</style>
