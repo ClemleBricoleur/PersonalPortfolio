@@ -1,0 +1,144 @@
+/*
+ * Styles of the globe island. A CSS Module: Vite renames each class
+ * (.point → .point_x7f3a), so these rules only reach the elements that use
+ * styles.point. It is the React counterpart of the scoped <style> of .astro
+ * components. The colors come from the tokens: light and dark themes for free.
+ * https://vite.dev/guide/features#css-modules
+ */
+
+/* The island fills its frame (a square, see PlacesGlobe.astro): the globe,
+   and the pause button in a corner. */
+.scene {
+  position: absolute;
+  inset: 0;
+}
+
+/* isolation: a stacking context of its own. three.js gives each point a
+   z-index; without it, the points would be painted over the cards and the
+   button, which sit next to the globe. */
+.globe {
+  position: absolute;
+  inset: 0;
+  isolation: isolate;
+}
+
+/* Shown until the 3D engine has loaded: a plain sphere, the same size. */
+.placeholder {
+  position: absolute;
+  inset: 8%;
+  border-radius: var(--radius-full);
+  background-color: var(--color-globe-sea);
+}
+
+/* --- Points ----------------------------------------------------------------- */
+
+/* The link: a 32 px circle around a 12 px dot, so the target is larger than
+   the 24 px WCAG 2.2 asks for (2.5.8). Round, so the focus ring is too. */
+.point {
+  display: grid;
+  place-items: center;
+  inline-size: 2rem;
+  block-size: 2rem;
+  border-radius: var(--radius-full);
+  pointer-events: auto; /* the library's layer turns pointer events off */
+  transition: opacity var(--duration-fast) var(--ease-out);
+}
+
+/* The dot and its pulse ring share the center of the link. */
+.dot,
+.point::before {
+  grid-area: 1 / 1;
+  inline-size: 0.75rem;
+  block-size: 0.75rem;
+  border-radius: var(--radius-full);
+}
+
+.dot {
+  background-color: var(--color-accent);
+  /* A ring of the page color: the dot keeps the accent's contrast (5.4:1
+     and 8.4:1) on the sea, the land or an arc. */
+  box-shadow: 0 0 0 2px var(--color-bg);
+  transition:
+    scale var(--duration-fast) var(--ease-out),
+    background-color var(--duration-fast) var(--ease-out);
+}
+
+.point:hover .dot,
+.point:focus-visible .dot,
+.point[data-active] .dot {
+  scale: 1.4;
+  background-color: var(--color-accent-hover);
+}
+
+/* The pulse ring of the active point: it grows from the dot and fades, so
+   the eye finds the point the card speaks of. Drawn before the dot (::before),
+   so under it. Invisible at rest; it only moves for visitors who did not ask
+   their system for less motion. */
+.point::before {
+  content: '';
+  border: 2px solid var(--color-accent);
+  opacity: 0;
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .point[data-active]::before {
+    animation: pulse 1.6s var(--ease-out) infinite;
+  }
+}
+
+/* Only scale and opacity change: the browser animates them without
+   recomputing the layout, on the graphics card. */
+@keyframes pulse {
+  from {
+    opacity: 0.8;
+    scale: 1;
+  }
+
+  to {
+    opacity: 0;
+    scale: 3.2;
+  }
+}
+
+/* On the far side of the globe: invisible and out of the pointer's way, but
+   still reachable with the Tab key. Focusing it turns the globe to it. */
+[data-behind] > .point {
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* --- Pause button ------------------------------------------------------------ */
+
+/* In the bottom corner of the frame, outside the sphere, like the controls of
+   a video. The look of the outline buttons of the site (ButtonLink), as a
+   44 px circle: an icon alone, its name is for screen readers. */
+.toggle {
+  position: absolute;
+  inset-block-end: 0;
+  inset-inline-end: 0;
+  display: grid;
+  place-items: center;
+  inline-size: var(--size-touch);
+  block-size: var(--size-touch);
+  padding: 0;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-full);
+  background-color: var(--color-bg);
+  color: var(--color-text);
+  cursor: pointer;
+  transition:
+    color var(--duration-fast) var(--ease-out),
+    border-color var(--duration-fast) var(--ease-out);
+}
+
+.toggle:hover {
+  border-color: currentcolor;
+  color: var(--color-accent);
+}
+
+.toggle svg {
+  inline-size: 1.25rem;
+  block-size: 1.25rem;
+  fill: currentcolor;
+}

@@ -1,6 +1,8 @@
 // @ts-check
 import js from '@eslint/js';
 import astro from 'eslint-plugin-astro';
+import jsxA11y from 'eslint-plugin-jsx-a11y-x';
+import reactHooks from 'eslint-plugin-react-hooks';
 import { defineConfig, globalIgnores } from 'eslint/config';
 import tseslint from 'typescript-eslint';
 
@@ -25,4 +27,14 @@ export default defineConfig([
   // Accessibility rules adapted to Astro templates: missing alt, empty links,
   // invalid ARIA… Powered by eslint-plugin-jsx-a11y-x (supports ESLint 10).
   astro.configs['jsx-a11y-recommended'],
+
+  // React components (the globe island).
+  // - react-hooks: the Rules of Hooks (hooks called in the same order on every
+  //   render), effect dependencies, and the purity rules of the React Compiler.
+  //   https://react.dev/reference/eslint-plugin-react-hooks
+  // - jsx-a11y: the same accessibility rules as the .astro files, for JSX.
+  {
+    files: ['**/*.tsx'],
+    extends: [reactHooks.configs.flat.recommended, jsxA11y.configs.recommended],
+  },
 ]);

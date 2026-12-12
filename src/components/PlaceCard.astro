@@ -1,0 +1,140 @@
+---
+// The card of a place on the globe: what happened there, in the style of the
+// entry cards (EntryCard.astro), smaller. Hidden until its point is hovered,
+// focused or tapped; the script of PlacesGlobe.astro shows it and keeps it
+// next to its point. Its text also describes the point for screen readers:
+// the point's link names this card in aria-describedby.
+import StackList from './StackList.astro';
+
+interface Props {
+  /** Unique on the page (see cardId() in globe/data.ts). */
+  id: string;
+  /** Id of the place: the script finds the card of a point with it. */
+  place: string;
+  href: string;
+  title: string;
+  /** The school(s) of the place. */
+  subtitle: string;
+  period: string;
+  /** What was studied there. */
+  summary: string;
+  /** "3 stages", "2 projets": nothing when there is none. */
+  tags: readonly string[];
+}
+
+const { id, place, href, title, subtitle, period, summary, tags } = Astro.props;
+---
+
+<div class="card" id={id} data-card={place} hidden>
+  {/* Not a heading: the card appears over the page, outside its outline. */}
+  <p class="title">
+    {/* tabindex="-1": out of the Tab order, the point's own link already
+        leads there. The link is for the mouse and the second tap. */}
+    <a href={href} tabindex="-1">
+      {title}
+    </a>
+  </p>
+  <p class="subtitle">{subtitle}</p>
+  <p class="period">{period}</p>
+  <p class="summary">{summary}</p>
+  {tags.length > 0 && (
+    <div class="tags">
+      <StackList items={tags} />
+    </div>
+  )}
+</div>
+
+<style>
+  .card {
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline-start: 0;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+    inline-size: min(16rem, 100%);
+    padding: var(--space-4);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    background-color: var(--color-bg);
+    box-shadow: var(--shadow-md);
+    transition:
+      opacity var(--duration-fast) var(--ease-out),
+      scale var(--duration-fast) var(--ease-out),
+      border-color var(--duration-fast) var(--ease-out);
+  }
+
+  /* display: flex above would otherwise beat the hidden attribute. */
+  .card[hidden] {
+    display: none;
+  }
+
+  /* The point is on the far side of the globe for a moment (the globe is
+     turning to it): keep the card, out of sight. */
+  .card[data-behind] {
+    visibility: hidden;
+  }
+
+  /* Entry animation: the values the card starts from when it appears, as
+     `hidden` is removed. Exits stay instant.
+     https://developer.mozilla.org/en-US/docs/Web/CSS/@starting-style */
+  @starting-style {
+    .card {
+      opacity: 0;
+      scale: 0.96;
+    }
+  }
+
+  .card:hover {
+    border-color: var(--color-accent);
+  }
+
+  .title {
+    font-family: var(--font-heading);
+    font-size: var(--step-0);
+    font-weight: var(--weight-heading);
+    line-height: var(--leading-tight);
+  }
+
+  .title a {
+    color: var(--color-accent);
+    text-decoration: none;
+  }
+
+  .card:hover .title a {
+    color: var(--color-accent-hover);
+  }
+
+  /* The stretched link of EntryCard: the whole card is clickable. */
+  .title a::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: var(--radius-lg);
+  }
+
+  .subtitle,
+  .period,
+  .summary {
+    font-size: var(--step--1);
+    line-height: var(--leading-snug);
+  }
+
+  .subtitle,
+  .period {
+    color: var(--color-text-muted);
+  }
+
+  .subtitle {
+    font-weight: var(--weight-bold);
+  }
+
+  .summary {
+    margin-block-start: var(--space-1);
+  }
+
+  .tags {
+    padding-block-start: var(--space-2);
+  }
+</style>

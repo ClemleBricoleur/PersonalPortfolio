@@ -4,6 +4,11 @@
 // internships of an education…) and the orders the pages need. Think of a SQL
 // JOIN that runs once, while building: the published site only serves HTML.
 import { getCollection } from 'astro:content';
+import type { GlobeArc, GlobeData } from '../components/globe/data';
+import { entryUrl } from '../i18n/paths';
+import type { Lang } from '../i18n/ui';
+import { resolve } from './content';
+import { placeName } from './display';
 
 // ---------------------------------------------------------------------------
 // Chronological order
@@ -202,4 +207,53 @@ export async function placesInOrder() {
     })
     .sort((a, b) => a.firstStart - b.firstStart || a.location.id.localeCompare(b.location.id, 'en'))
     .map(({ location }) => location);
+}
+
+// ---------------------------------------------------------------------------
+// Globe (the home page)
+// ---------------------------------------------------------------------------
+
+/**
+ * What the globe draws, in one language: a point per place, in the order of
+ * the journey, and an arc from each school to the next one. The result is
+ * passed as props to the globe island, so it holds plain strings and numbers
+ * only (see src/components/globe/data.ts).
+ */
+export async function buildGlobeData(lang: Lang): Promise<GlobeData> {
+  const [places, educations] = await Promise.all([placesInOrder(), allEducation()]);
+
+  const points = places.map((place) => ({
+    id: place.id,
+    lat: place.data.lat,
+    lng: place.data.lng,
+    label: placeName(place, lang),
+    href: entryUrl(lang, place),
+  }));
+
+  // The place of each school, in the order of the journey. resolve() throws
+  // on a broken reference: Astro itself would only log it (see content.ts).
+  const stops = await Promise.all(
+    educations.map(async (education) => ({
+      education,
+      place: await resolve(education.data.location),
+    })),
+  );
+
+  // Consecutive pairs: [lycée, IUT], [IUT, ÉTS], [ÉTS, Hanyang]. Each stop
+  // after the first one is paired with the one before it: stops[i] comes
+  // just before stops[i + 1], which slice(1) puts at index i.
+  const arcs: GlobeArc[] = stops
+    .slice(1)
+    .map((to, i) => ({ from: stops[i], to }))
+    // Two schools in the same city in a row: no move, nothing to draw.
+    .filter(({ from, to }) => from.place.id !== to.place.id)
+    .map(({ from, to }) => ({
+      startLat: from.place.data.lat,
+      startLng: from.place.data.lng,
+      endLat: to.place.data.lat,
+      endLng: to.place.data.lng,
+      educationId: to.education.id,
+    }));
+
+  return { points, arcs };
 }

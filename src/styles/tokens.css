@@ -36,6 +36,20 @@
   --color-selection: light-dark(oklch(90% 0.05 40), oklch(36% 0.08 45));
 
   /*
+   * Globe of the home page. Sea and land stay quiet, close to the page
+   * background, so that the accent (points, arcs) is what the eye finds
+   * first. The points also wear a ring of --color-bg: they keep the accent's
+   * contrast whatever lies under them.
+   */
+  --color-globe-sea: light-dark(oklch(94% 0.018 240), oklch(23% 0.035 258));
+  --color-globe-land: light-dark(oklch(85% 0.022 245), oklch(35% 0.03 258));
+  /* Borders between countries: a thin seam of the sea's tone, translucent so
+     that it darkens with the land on the shaded side. */
+  --color-globe-border: light-dark(oklch(97% 0.012 240 / 0.75), oklch(22% 0.035 258 / 0.75));
+  /* The glow around the sphere. */
+  --color-globe-glow: light-dark(oklch(85% 0.05 240), oklch(40% 0.07 255));
+
+  /*
    * Typography. --font-fraunces and --font-atkinson are defined by the
    * <Font /> component (Astro Fonts API, see astro.config.mjs); they include
    * metric-adjusted fallbacks that limit layout shift while fonts load.

@@ -37,6 +37,17 @@ const fr = {
   'home.allProjects': 'Voir tous les projets',
   // Heading of the home page timeline: schools and internships, oldest first.
   'home.journey': 'Parcours',
+  // Globe section of the home page: a point per city, a card on hover.
+  'home.places': "Où j'ai étudié et travaillé",
+  'home.placesHint': "Survolez ou touchez un point pour voir ce que j'y ai fait.",
+  // Name of the icon button that stops or restarts the slow turning of the globe.
+  'globe.pause': 'Mettre en pause la rotation du globe',
+  'globe.resume': 'Reprendre la rotation du globe',
+  // Counts on the cards of the globe ("3 stages"), picked with Intl.PluralRules.
+  'count.internships.one': 'stage',
+  'count.internships.other': 'stages',
+  'count.projects.one': 'projet',
+  'count.projects.other': 'projets',
   'notFound.title': 'Page introuvable',
   'notFound.text': "Cette page n'existe pas ou a été déplacée.",
   'notFound.backHome': "Retour à l'accueil",
@@ -96,6 +107,14 @@ const en: Record<UiKey, string> = {
   'home.featured': 'Featured projects',
   'home.allProjects': 'See all projects',
   'home.journey': 'Journey',
+  'home.places': 'Where I studied and worked',
+  'home.placesHint': 'Hover over or tap a point to see what I did there.',
+  'globe.pause': 'Pause the globe rotation',
+  'globe.resume': 'Resume the globe rotation',
+  'count.internships.one': 'internship',
+  'count.internships.other': 'internships',
+  'count.projects.one': 'project',
+  'count.projects.other': 'projects',
   'notFound.title': 'Page not found',
   'notFound.text': 'This page does not exist or has moved.',
   'notFound.backHome': 'Back to the home page',

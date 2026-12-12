@@ -1,14 +1,22 @@
 // @ts-check
 import mdx from '@astrojs/mdx';
+import react from '@astrojs/react';
 import { defineConfig, fontProviders } from 'astro/config';
 
 // https://astro.build/config
 export default defineConfig({
-  // MDX: Markdown that can embed components. The long texts of the content
-  // collections (src/content/**/fr.mdx, en.mdx) are compiled to HTML at build
-  // time, so it ships no JavaScript to visitors.
-  // https://docs.astro.build/en/guides/integrations-guide/mdx/
-  integrations: [mdx()],
+  integrations: [
+    // MDX: Markdown that can embed components. The long texts of the content
+    // collections (src/content/**/fr.mdx, en.mdx) are compiled to HTML at
+    // build time, so it ships no JavaScript to visitors.
+    // https://docs.astro.build/en/guides/integrations-guide/mdx/
+    mdx(),
+    // React, for the only interactive part of the site: the globe of the home
+    // page (src/components/globe/). Every other component stays a .astro file
+    // that ships no JavaScript.
+    // https://docs.astro.build/en/guides/integrations-guide/react/
+    react(),
+  ],
 
   // Public address of the site. Astro needs it to build absolute URLs
   // (canonical and hreflang links, later the sitemap). Change it when the

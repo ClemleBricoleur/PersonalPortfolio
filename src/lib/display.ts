@@ -4,7 +4,7 @@
 // in agreement.
 import type { CollectionEntry } from 'astro:content';
 import { entryUrl } from '../i18n/paths';
-import type { Lang } from '../i18n/ui';
+import { useTranslations, type Lang } from '../i18n/ui';
 import { formatPeriod } from './dates';
 
 /** Entries with a period and a summary: they can be shown as cards. */
@@ -49,6 +49,18 @@ export function entrySubtitle(entry: DatedEntry, lang: Lang): string | undefined
 /** A place with its country: "Montréal, Canada". */
 export function placeName(place: CollectionEntry<'locations'>, lang: Lang): string {
   return `${place.data.name[lang]}, ${place.data.country[lang]}`;
+}
+
+/**
+ * A count with its noun in the right form: "1 stage", "3 stages",
+ * "1 internship". Intl.PluralRules knows each language's rule: in French,
+ * 0 and 1 are both singular ("one"), in English only 1 is. Languages with
+ * more forms ("few", "many"…) fall back to the plural.
+ * https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Intl/PluralRules
+ */
+export function formatCount(count: number, kind: 'internships' | 'projects', lang: Lang): string {
+  const form = new Intl.PluralRules(lang).select(count) === 'one' ? 'one' : 'other';
+  return `${count} ${useTranslations(lang)(`count.${kind}.${form}`)}`;
 }
 
 /** A link to an entry's page, labelled with its name (previous / next links). */
