@@ -6,6 +6,9 @@
 // https://ogp.me/
 import { site } from '../config/site';
 import { langs, type Lang } from '../i18n/ui';
+import { ogCards, ogImageSlug } from '../lib/og-cards';
+import { absoluteUrl } from '../lib/urls';
+import { ogSize } from './OgCard';
 
 interface Props {
   lang: Lang;
@@ -22,6 +25,17 @@ const { lang, title, description, url } = Astro.props;
 // not tied to a country.
 const locales = { fr: 'fr_FR', en: 'en_US' } satisfies Record<Lang, string>;
 const alternates = langs.filter((code) => code !== lang);
+
+// The share image of this page, drawn by src/pages/og/. A new page without a
+// card stops the build: it would announce an image that does not exist.
+const { pathname } = Astro.url;
+const card = (await ogCards()).get(pathname);
+if (!card) {
+  throw new Error(
+    `OpenGraph: no share image for ${pathname}. Add its card to src/lib/og-cards.ts.`,
+  );
+}
+const image = absoluteUrl(`/og/${ogImageSlug(pathname)}.png`);
 ---
 
 <meta property="og:type" content="website" />
@@ -33,3 +47,16 @@ const alternates = langs.filter((code) => code !== lang);
 {alternates.map((code) => (
   <meta property="og:locale:alternate" content={locales[code]} />
 ))}
+
+{/* og:image:* describe the og:image just above them. The size lets a network
+     lay out the preview before it has downloaded the picture. The alternative
+     text says what the picture says. */}
+<meta property="og:image" content={image} />
+<meta property="og:image:type" content="image/png" />
+<meta property="og:image:width" content={String(ogSize.width)} />
+<meta property="og:image:height" content={String(ogSize.height)} />
+<meta property="og:image:alt" content={`${card.kicker}. ${card.title}. ${card.text}`} />
+
+{/* X reads the tags above too, but shows a small square thumbnail unless the
+     page asks for the large image. Its own tags use `name`. */}
+<meta name="twitter:card" content="summary_large_image" />

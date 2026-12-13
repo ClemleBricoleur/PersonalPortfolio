@@ -3,12 +3,12 @@
 // (content.config.ts). This file computes the other direction (the
 // internships of an education…) and the orders the pages need. Think of a SQL
 // JOIN that runs once, while building: the published site only serves HTML.
-import { getCollection } from 'astro:content';
+import { getCollection, type CollectionEntry } from 'astro:content';
 import type { GlobeArc, GlobeData } from '../components/globe/data';
 import { entryUrl } from '../i18n/paths';
 import type { Lang } from '../i18n/ui';
 import { resolve } from './content';
-import { placeName } from './display';
+import { countLabels, placeName } from './display';
 
 // ---------------------------------------------------------------------------
 // Chronological order
@@ -207,6 +207,30 @@ export async function placesInOrder() {
     })
     .sort((a, b) => a.firstStart - b.firstStart || a.location.id.localeCompare(b.location.id, 'en'))
     .map(({ location }) => location);
+}
+
+/**
+ * What happened in a place, in a few words: its schools, then its counts.
+ * "IUT de Nantes, DUT Informatique. 1 stage." Composed from the content: a
+ * fixed sentence would be the same on every place but for the city, which
+ * tells a visitor nothing.
+ */
+export async function placeSummary(
+  place: CollectionEntry<'locations'>,
+  lang: Lang,
+): Promise<string> {
+  const [education, internships, projects] = await Promise.all([
+    educationAt(place.id),
+    internshipsAt(place.id),
+    projectsAt(place.id),
+  ]);
+  const counts = countLabels({ internships: internships.length, projects: projects.length }, lang);
+  return [
+    ...education.map(({ data }) => `${data.school}, ${data.program[lang]}`),
+    ...(counts.length > 0 ? [counts.join(', ')] : []),
+  ]
+    .map((sentence) => `${sentence}.`)
+    .join(' ');
 }
 
 // ---------------------------------------------------------------------------
