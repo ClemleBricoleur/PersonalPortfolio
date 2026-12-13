@@ -36,15 +36,21 @@ export async function resolve<C extends CollectionKey>(ref: ReferenceDataEntry<C
   return entry;
 }
 
-/** Collections whose entries have a long text in fr.mdx and en.mdx. */
-type ProseKind = 'education' | 'internships' | 'projects';
+/**
+ * Folders of src/content/ that hold long texts (fr.mdx and en.mdx). The first
+ * three are also collections, whose entries can be passed as they are. 'pages'
+ * is only a folder: a page that is just text has no meta.json, so no entry.
+ */
+type ProseKind = 'education' | 'internships' | 'projects' | 'pages';
 
 /**
  * Compiles the long text of an entry in one language:
  * `const { Content } = await getProse(internship, lang)`, then `<Content />`.
  * Takes the entry itself (or a reference to it), so the collection and the
- * folder always match. A missing fr.mdx or en.mdx throws: the build fails
- * instead of publishing a page without its text.
+ * folder always match. For a page, name the folder by hand:
+ * `getProse({ collection: 'pages', id: 'about' }, lang)`.
+ * A missing fr.mdx or en.mdx throws: the build fails instead of publishing a
+ * page without its text.
  */
 export async function getProse(entry: { collection: ProseKind; id: string }, lang: Lang) {
   // Ids of the prose collection are paths without extension (content.config.ts).

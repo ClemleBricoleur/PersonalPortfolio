@@ -37,12 +37,16 @@ function currentState(href: string): 'page' | 'true' | undefined {
   return undefined;
 }
 
-const menu = sections.map((section) => {
-  const href = sectionUrl(lang, section);
-  // `section.${section}` is typed 'section.projects' | 'section.internships'…:
-  // every one must be a key of ui.ts, or this line fails to compile.
-  return { href, label: t(`section.${section}`), current: currentState(href) };
-});
+const menu = [
+  ...sections.map((section) => ({
+    href: sectionUrl(lang, section),
+    // `section.${section}` is typed 'section.projects' | 'section.internships'…:
+    // every one must be a key of ui.ts, or this line fails to compile.
+    label: t(`section.${section}`),
+  })),
+  // Last, where visitors expect it. Not a Section: it lists no collection.
+  { href: getRelativeLocaleUrl(lang, 'about'), label: t('about.title') },
+];
 ---
 
 <header class="site-header">
@@ -54,9 +58,9 @@ const menu = sections.map((section) => {
          previous / next links): "navigation, Principale". */}
     <nav class="menu" aria-label={t('nav.label')}>
       <ul>
-        {menu.map(({ href, label, current }) => (
+        {menu.map(({ href, label }) => (
           <li>
-            <a href={href} aria-current={current}>
+            <a href={href} aria-current={currentState(href)}>
               {label}
             </a>
           </li>
@@ -80,7 +84,7 @@ const menu = sections.map((section) => {
 
   /*
    * A grid with named areas: the same HTML, two arrangements. On a phone the
-   * menu takes a second row of its own, so its three links are always in
+   * menu takes a second row of its own, so its links are always in
    * sight, with no "Menu" button and no JavaScript. The HTML order (name,
    * menu, language) is also the Tab order, whatever the arrangement.
    * https://developer.mozilla.org/en-US/docs/Web/CSS/grid-template-areas

@@ -1,0 +1,105 @@
+---
+// The résumé and the public profiles: what a recruiter opens next. Shared by
+// the hero of the home page and the end of the About page, so both always
+// offer the same files and links. One primary action, the résumé: only that
+// button is filled. The parent sets the space around this block.
+import { site } from '../config/site';
+import { langs, useTranslations, type Lang } from '../i18n/ui';
+import GitHubIcon from '../icons/github.svg';
+import LinkedInIcon from '../icons/linkedin.svg';
+import { formatFileSize } from '../lib/files';
+import ButtonLink from './ButtonLink.astro';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+
+// Format and weight are shown with each download link, so nobody downloads
+// a file blindly (a good practice for links to non-HTML files).
+const cv = { href: site.cv[lang], size: formatFileSize(site.cv[lang], lang) };
+
+// The résumé in every other language, labelled and sized in that language.
+const otherCvs = langs
+  .filter((code) => code !== lang)
+  .map((code) => ({
+    code,
+    href: site.cv[code],
+    label: useTranslations(code)('contact.cvVersion'),
+    size: formatFileSize(site.cv[code], code),
+  }));
+---
+
+<div class="contact-links">
+  {/*
+    Both résumé links share one paragraph: read together, "English version"
+    clearly means the English version of this résumé (WCAG 2.4.4).
+    download: the browser saves the file under the name from the URL.
+  */}
+  <p class="cv">
+    <ButtonLink variant="primary" href={cv.href} download>
+      {/* The space is inside the expression: inside a component's slot,
+          Astro drops a bare space between an expression and a tag. */}
+      {`${t('contact.downloadCv')} `}
+      <span class="file-info">(PDF, {cv.size})</span>
+    </ButtonLink>
+    {otherCvs.map(({ code, href, label, size }) => (
+      <a class="cv-other" href={href} download lang={code} hreflang={code}>
+        {label} <span class="file-info">(PDF, {size})</span>
+      </a>
+    ))}
+  </p>
+
+  {/*
+    Visible text labels: an icon alone would need an aria-label and is not
+    understood by everyone. The icons are decorative, hidden from screen readers.
+    rel="me": the linked profile belongs to the person this site is about.
+  */}
+  <ul class="profiles">
+    <li>
+      <ButtonLink href={site.links.linkedin} rel="me">
+        <LinkedInIcon aria-hidden="true" />
+        LinkedIn
+      </ButtonLink>
+    </li>
+    <li>
+      <ButtonLink href={site.links.github} rel="me">
+        <GitHubIcon aria-hidden="true" />
+        GitHub
+      </ButtonLink>
+    </li>
+  </ul>
+</div>
+
+<style>
+  .contact-links {
+    display: grid;
+    gap: var(--space-4);
+  }
+
+  .cv {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-3) var(--space-6);
+  }
+
+  /* Taller hit area for fingers, without changing the look. */
+  .cv-other {
+    padding-block: var(--space-2);
+  }
+
+  .file-info {
+    font-weight: var(--weight-regular);
+  }
+
+  .profiles {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+    padding: 0;
+    list-style: none;
+  }
+</style>

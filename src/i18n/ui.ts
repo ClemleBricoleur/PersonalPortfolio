@@ -28,10 +28,11 @@ const fr = {
     'Portfolio de développeur logiciel : projets, stages et formations, reliés sur un globe interactif.',
   'hero.pitch':
     "Formé en génie logiciel à l'ÉTS, je conçois des applications fiables, du back-end Java aux interfaces web en TypeScript. Quatre stages, à Montréal et à Nantes, m'ont appris à travailler en équipe Agile, de l'analyse des besoins à la livraison.",
-  'hero.downloadCv': 'Télécharger mon CV',
+  // Résumé links, in the hero and at the end of the About page.
+  'contact.downloadCv': 'Télécharger mon CV',
   // Label of this language's résumé when offered from a page in another
   // language, so it is written in its own language (like the language switcher).
-  'hero.cvVersion': 'Version française',
+  'contact.cvVersion': 'Version française',
   // Home page section under the hero.
   'home.featured': 'Projets phares',
   'home.allProjects': 'Voir tous les projets',
@@ -78,6 +79,11 @@ const fr = {
     "Mes stages en entreprise, du plus récent au plus ancien. Chacun renvoie à la formation pendant laquelle je l'ai effectué.",
   'education.intro':
     'Mon parcours de formation, du plus récent au plus ancien. Chaque école mène aux stages et aux projets de cette période.',
+  // About page: its h1, also the link in the menu; then the sentence under it,
+  // also the search result summary. The text itself is in src/content/pages/.
+  'about.title': 'À propos',
+  'about.intro':
+    'Développeur logiciel formé au Mans, à Nantes et à Montréal. Ce qui me plaît : construire un logiciel, et en parler directement avec le client.',
   // Search result summary of a place page, after "Montréal, Canada.".
   'place.description': 'Formations, stages et projets liés à ce lieu.',
   // Labels of the key facts box on detail pages.
@@ -102,8 +108,8 @@ const en: Record<UiKey, string> = {
     'Software developer portfolio: projects, internships and education, connected on an interactive globe.',
   'hero.pitch':
     'Trained in software engineering at ÉTS Montréal, I build reliable applications, from Java back ends to TypeScript web interfaces. Four internships in Montreal and Nantes taught me to work in Agile teams, from requirements analysis to delivery.',
-  'hero.downloadCv': 'Download my résumé',
-  'hero.cvVersion': 'English version',
+  'contact.downloadCv': 'Download my résumé',
+  'contact.cvVersion': 'English version',
   'home.featured': 'Featured projects',
   'home.allProjects': 'See all projects',
   'home.journey': 'Journey',
@@ -137,6 +143,9 @@ const en: Record<UiKey, string> = {
     'My internships, most recent first. Each one links to the education it was part of.',
   'education.intro':
     'My education, most recent first. Each school leads to the internships and projects of that period.',
+  'about.title': 'About',
+  'about.intro':
+    'Software developer trained in Le Mans, Nantes and Montreal. What I enjoy: building software, and talking it through directly with the client.',
   'place.description': 'Education, internships and projects tied to this place.',
   'fact.education': 'Education',
   'fact.place': 'Place',

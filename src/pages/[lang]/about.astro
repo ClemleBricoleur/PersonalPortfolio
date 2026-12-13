@@ -1,0 +1,35 @@
+---
+// About page: /fr/about/ and /en/about/. Only text: the path, what drives me,
+// what I am looking for, then the same résumé and profile links as the hero.
+// The text is in src/content/pages/about/, the title and the summary in ui.ts.
+import type { InferGetStaticPropsType } from 'astro';
+import ContactLinks from '../../components/ContactLinks.astro';
+import DetailBody from '../../components/DetailBody.astro';
+import DetailHeader from '../../components/DetailHeader.astro';
+import Prose from '../../components/Prose.astro';
+import { getLangStaticPaths } from '../../i18n/paths';
+import { useTranslations } from '../../i18n/ui';
+import DetailLayout from '../../layouts/DetailLayout.astro';
+import { getProse } from '../../lib/content';
+
+export const getStaticPaths = getLangStaticPaths;
+
+type Props = InferGetStaticPropsType<typeof getStaticPaths>;
+
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+
+// A missing fr.mdx or en.mdx stops the build.
+const { Content } = await getProse({ collection: 'pages', id: 'about' }, lang);
+---
+
+<DetailLayout lang={lang} title={t('about.title')} description={t('about.intro')}>
+  <DetailHeader title={t('about.title')} summary={t('about.intro')} />
+  {/* No facts here: the text alone, in its reading column. */}
+  <DetailBody>
+    <Prose>
+      <Content />
+    </Prose>
+  </DetailBody>
+  <ContactLinks lang={lang} />
+</DetailLayout>
