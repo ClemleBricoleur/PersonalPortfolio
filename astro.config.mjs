@@ -1,6 +1,7 @@
 // @ts-check
 import mdx from '@astrojs/mdx';
 import react from '@astrojs/react';
+import sitemap from '@astrojs/sitemap';
 import { defineConfig, fontProviders } from 'astro/config';
 
 // https://astro.build/config
@@ -16,11 +17,18 @@ export default defineConfig({
     // that ships no JavaScript.
     // https://docs.astro.build/en/guides/integrations-guide/react/
     react(),
+    // Sitemap: at the end of the build, writes the list of every page for
+    // search engines (sitemap-index.xml, which points to sitemap-0.xml). It
+    // leaves out the 404 page and the redirect of "/" by itself. No `i18n`
+    // option: it would repeat the hreflang links that BaseLayout.astro already
+    // puts in every page, and Google sees no benefit in doing both.
+    // https://docs.astro.build/en/guides/integrations-guide/sitemap/
+    sitemap(),
   ],
 
   // Public address of the site. Astro needs it to build absolute URLs
-  // (canonical and hreflang links, later the sitemap). Change it when the
-  // custom domain is live.
+  // (canonical and hreflang links, Open Graph, structured data, sitemap,
+  // robots.txt). Change it when the custom domain is live.
   site: 'https://portfolio.belet-clement.workers.dev',
 
   // Languages of the site. Astro does not translate anything: this block gives

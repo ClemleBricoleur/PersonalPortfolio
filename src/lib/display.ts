@@ -63,6 +63,16 @@ export function formatCount(count: number, kind: 'internships' | 'projects', lan
   return `${count} ${useTranslations(lang)(`count.${kind}.${form}`)}`;
 }
 
+/** What a place holds, as labels: ['3 stages', '3 projets']. A count of zero is left out. */
+export function countLabels(
+  counts: { internships: number; projects: number },
+  lang: Lang,
+): string[] {
+  return (['internships', 'projects'] as const)
+    .filter((kind) => counts[kind] > 0)
+    .map((kind) => formatCount(counts[kind], kind, lang));
+}
+
 /** A link to an entry's page, labelled with its name (previous / next links). */
 export function toLink(entry: PageEntry, lang: Lang) {
   return { href: entryUrl(lang, entry), title: entryTitle(entry, lang) };

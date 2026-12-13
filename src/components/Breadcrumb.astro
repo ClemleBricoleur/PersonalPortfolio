@@ -6,6 +6,8 @@
 import { getRelativeLocaleUrl } from 'astro:i18n';
 import { sectionUrl, type Section } from '../i18n/paths';
 import { useTranslations, type Lang } from '../i18n/ui';
+import { breadcrumbNode } from '../lib/structured-data';
+import JsonLd from './JsonLd.astro';
 
 interface Props {
   lang: Lang;
@@ -16,6 +18,8 @@ interface Props {
 const { lang, section } = Astro.props;
 const t = useTranslations(lang);
 
+// One list for both readers: the links below, and the structured data that
+// search engines read. They cannot disagree.
 const items = [
   { href: getRelativeLocaleUrl(lang), label: t('breadcrumb.home') },
   { href: sectionUrl(lang, section), label: t(`section.${section}`) },
@@ -31,6 +35,7 @@ const items = [
     ))}
   </ol>
 </nav>
+<JsonLd nodes={[breadcrumbNode(items)]} />
 
 <style>
   ol {

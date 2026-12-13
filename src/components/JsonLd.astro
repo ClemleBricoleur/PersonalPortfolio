@@ -1,0 +1,28 @@
+---
+// Writes structured data (src/lib/structured-data.ts) in the page as JSON-LD.
+// A <script> of type application/ld+json is a block of data: browsers neither
+// run it nor show it, only search engines read it. They accept it anywhere in
+// the page, <head> or <body>.
+// https://developers.google.com/search/docs/appearance/structured-data/intro-structured-data
+import type { JsonLdNode } from '../lib/structured-data';
+
+interface Props {
+  nodes: readonly JsonLdNode[];
+}
+
+const { nodes } = Astro.props;
+
+// @graph lists several things under a single @context (the vocabulary used).
+//
+// Astro does not escape the content of a <script>, and JSON.stringify leaves
+// "<" alone: a text containing "</script>" would close the block early and
+// the rest would become HTML. < is the same character for a JSON parser,
+// and nothing special for an HTML one.
+const json = JSON.stringify({ '@context': 'https://schema.org', '@graph': nodes }).replaceAll(
+  '<',
+  '\\u003c',
+);
+---
+
+{/* is:inline: leave the block where it is, Astro has nothing to bundle. */}
+<script is:inline type="application/ld+json" set:html={json} />

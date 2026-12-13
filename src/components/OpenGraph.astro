@@ -1,0 +1,35 @@
+---
+// Open Graph tags, for the <head>: what LinkedIn, Slack or a messaging app
+// reads to build the preview of a shared link. Without them, each one guesses
+// from the page. They use the `property` attribute, not `name`: Open Graph
+// comes from another standard (RDFa) than the usual <meta> tags.
+// https://ogp.me/
+import { site } from '../config/site';
+import { langs, type Lang } from '../i18n/ui';
+
+interface Props {
+  lang: Lang;
+  title: string;
+  description: string;
+  /** The canonical URL: every variant of a link then counts as the same page. */
+  url: string;
+}
+
+const { lang, title, description, url } = Astro.props;
+
+// Open Graph wants a language and a territory, joined by an underscore, where
+// HTML is happy with "fr". The territory is a formality here: the texts are
+// not tied to a country.
+const locales = { fr: 'fr_FR', en: 'en_US' } satisfies Record<Lang, string>;
+const alternates = langs.filter((code) => code !== lang);
+---
+
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content={site.name} />
+<meta property="og:title" content={title} />
+<meta property="og:description" content={description} />
+<meta property="og:url" content={url} />
+<meta property="og:locale" content={locales[lang]} />
+{alternates.map((code) => (
+  <meta property="og:locale:alternate" content={locales[code]} />
+))}

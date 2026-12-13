@@ -11,7 +11,7 @@
 //     next to its point.
 import { useTranslations, type Lang } from '../i18n/ui';
 import { formatPeriod } from '../lib/dates';
-import { formatCount, placeName } from '../lib/display';
+import { countLabels, placeName } from '../lib/display';
 import {
   buildGlobeData,
   educationAt,
@@ -49,10 +49,6 @@ const cards = await Promise.all(
     const lastEnd = Math.max(
       ...dated.map((entry) => entry.data.endDate?.getTime() ?? Number.POSITIVE_INFINITY),
     );
-    const tags = [
-      ...(internships.length > 0 ? [formatCount(internships.length, 'internships', lang)] : []),
-      ...(projects.length > 0 ? [formatCount(projects.length, 'projects', lang)] : []),
-    ];
     return {
       place: place.id,
       href: entryUrl(lang, place),
@@ -64,7 +60,7 @@ const cards = await Promise.all(
         lang,
       ),
       summary: education.map((entry) => entry.data.program[lang]).join(' · '),
-      tags,
+      tags: countLabels({ internships: internships.length, projects: projects.length }, lang),
     };
   }),
 );
