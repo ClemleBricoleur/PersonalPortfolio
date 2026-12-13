@@ -1,7 +1,8 @@
 ---
-// Layout of the detail pages (project, internship, education, place): the
-// base layout around a centered article, with large gaps between its parts
-// (header, body, related lists, pager). Layouts nest like any component.
+// Layout of the detail pages (project, internship, education, place) and of
+// the About page: the base layout around a centered article, with large gaps
+// between its parts (header, body, related lists, pager). Layouts nest like
+// any component.
 // https://docs.astro.build/en/basics/layouts/#nesting-layouts
 import Breadcrumb from '../components/Breadcrumb.astro';
 import { site } from '../config/site';
@@ -14,7 +15,10 @@ interface Props {
   /** Name of the page; the site name is added after it in the browser tab. */
   title: string;
   description: string;
-  /** The list page this page belongs to, shown in the breadcrumb. Places have none. */
+  /**
+   * The list page this page belongs to, shown in the breadcrumb. Places and
+   * the About page have none.
+   */
   section?: Section | undefined;
 }
 

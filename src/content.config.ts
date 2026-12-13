@@ -175,14 +175,15 @@ const projects = defineCollection({
 });
 
 /**
- * Long texts, one file per language next to each meta.json.
+ * Long texts, one file per language: next to the meta.json of each entry, and
+ * in pages/<name>/ for a page that is only text (pages/about/).
  * Id = path without extension: "projects/algoets/fr". A schema cannot see
  * that a file is missing: the pages will fail the build when they ask for a
  * translation that does not exist.
  */
 const prose = defineCollection({
   loader: glob({
-    pattern: '{education,internships,projects}/*/{fr,en}.mdx',
+    pattern: '{education,internships,projects,pages}/*/{fr,en}.mdx',
     base: './src/content',
     generateId: ({ entry }) => entry.replace(/\.mdx$/, ''),
   }),

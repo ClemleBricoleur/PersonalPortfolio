@@ -6,8 +6,8 @@
 import Separator from './Separator.astro';
 
 interface Props {
-  /** Kind of entry, in the page language: "Projet", "Stage"… */
-  kind: string;
+  /** Kind of entry, in the page language: "Projet", "Stage"… The About page has none. */
+  kind?: string | undefined;
   /** Formatted period ("sept.–déc. 2023"); places have none. */
   period?: string | undefined;
   title: string;
@@ -34,15 +34,17 @@ const actions: string = Astro.slots.has('actions')
   */}
   <hgroup class="flow">
     {/* Screen readers hear "Projet, depuis sept. 2025" (see Separator). */}
-    <p class="kicker">
-      {kind}
-      {period && (
-        <>
-          <Separator />
-          {period}
-        </>
-      )}
-    </p>
+    {kind && (
+      <p class="kicker">
+        {kind}
+        {period && (
+          <>
+            <Separator />
+            {period}
+          </>
+        )}
+      </p>
+    )}
     <h1>{title}</h1>
     {subtitle && <p class="subtitle">{subtitle}</p>}
   </hgroup>
