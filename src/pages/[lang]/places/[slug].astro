@@ -9,7 +9,7 @@ import RelatedList from '../../../components/RelatedList.astro';
 import { getEntryStaticPaths } from '../../../i18n/paths';
 import { useTranslations } from '../../../i18n/ui';
 import DetailLayout from '../../../layouts/DetailLayout.astro';
-import { placeName, toCard, toLink } from '../../../lib/display';
+import { countLabels, placeName, toCard, toLink } from '../../../lib/display';
 import {
   educationAt,
   internshipsAt,
@@ -35,14 +35,23 @@ const [education, internships, projects] = await Promise.all([
   projectsAt(place.id),
 ]);
 
+// Search result summary, built from the content: the place, its schools, its
+// counts. "Nantes, France. IUT de Nantes, DUT Informatique. 1 stage."
+// A fixed sentence would be the same on every place but for the city, which
+// tells a visitor nothing.
+const counts = countLabels({ internships: internships.length, projects: projects.length }, lang);
+const description = [
+  placeName(place, lang),
+  ...education.map(({ data }) => `${data.school}, ${data.program[lang]}`),
+  ...(counts.length > 0 ? [counts.join(', ')] : []),
+]
+  .map((sentence) => `${sentence}.`)
+  .join(' ');
+
 const { previous, next } = neighbors(await placesInOrder(), place.id);
 ---
 
-<DetailLayout
-  lang={lang}
-  title={placeName(place, lang)}
-  description={`${placeName(place, lang)}. ${t('place.description')}`}
->
+<DetailLayout lang={lang} title={placeName(place, lang)} description={description}>
   <DetailHeader
     kind={t('kind.place')}
     title={place.data.name[lang]}

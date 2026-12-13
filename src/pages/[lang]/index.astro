@@ -6,12 +6,14 @@
 import type { InferGetStaticPropsType } from 'astro';
 import FeaturedProjects from '../../components/FeaturedProjects.astro';
 import Hero from '../../components/Hero.astro';
+import JsonLd from '../../components/JsonLd.astro';
 import PlacesGlobe from '../../components/PlacesGlobe.astro';
 import Timeline from '../../components/Timeline.astro';
 import { site } from '../../config/site';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { getLangStaticPaths } from '../../i18n/paths';
 import { useTranslations } from '../../i18n/ui';
+import { personNode, websiteNode } from '../../lib/structured-data';
 
 export const getStaticPaths = getLangStaticPaths;
 
@@ -31,4 +33,5 @@ const t = useTranslations(lang);
   <PlacesGlobe lang={lang} />
   <FeaturedProjects lang={lang} />
   <Timeline lang={lang} />
+  <JsonLd nodes={[websiteNode(), personNode(lang, t('hero.pitch'))]} />
 </BaseLayout>

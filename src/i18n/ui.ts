@@ -84,8 +84,6 @@ const fr = {
   'about.title': 'À propos',
   'about.intro':
     'Développeur logiciel formé au Mans, à Nantes et à Montréal. Ce qui me plaît : construire un logiciel, et en parler directement avec le client.',
-  // Search result summary of a place page, after "Montréal, Canada.".
-  'place.description': 'Formations, stages et projets liés à ce lieu.',
   // Labels of the key facts box on detail pages.
   'fact.education': 'Formation',
   'fact.place': 'Lieu',
@@ -146,7 +144,6 @@ const en: Record<UiKey, string> = {
   'about.title': 'About',
   'about.intro':
     'Software developer trained in Le Mans, Nantes and Montreal. What I enjoy: building software, and talking it through directly with the client.',
-  'place.description': 'Education, internships and projects tied to this place.',
   'fact.education': 'Education',
   'fact.place': 'Place',
   'fact.stack': 'Technologies',

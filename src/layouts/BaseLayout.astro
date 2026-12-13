@@ -4,11 +4,13 @@
 // A page passes its own content between <BaseLayout> and </BaseLayout>; Astro
 // renders it where <slot /> stands.
 import { Font } from 'astro:assets';
+import OpenGraph from '../components/OpenGraph.astro';
 import SiteFooter from '../components/SiteFooter.astro';
 import SiteHeader from '../components/SiteHeader.astro';
 import SkipLink from '../components/SkipLink.astro';
 import { localizePath } from '../i18n/paths';
 import { defaultLang, langs, type Lang } from '../i18n/ui';
+import { absoluteUrl } from '../lib/urls';
 // Imported once here, so every page gets the tokens and the global styles.
 // Astro bundles this file and injects it in <head> (inlined when small).
 import '../styles/global.css';
@@ -16,9 +18,9 @@ import '../styles/global.css';
 interface Props {
   /** Page language: sets <html lang>, which screen readers and translators rely on. */
   lang: Lang;
-  /** Shown in the browser tab and in search results. */
+  /** Shown in the browser tab, in search results and in shared links. */
   title: string;
-  /** Summary shown under the title in search results. */
+  /** Summary shown under the title in search results and shared links. */
   description: string;
   /**
    * Whether the page exists once per language (/fr/… and /en/…). Defaults to
@@ -30,13 +32,10 @@ interface Props {
 
 const { lang, title, description, localized = true } = Astro.props;
 
-// Absolute URLs built from `site` (astro.config.mjs): search engines ignore
-// relative ones in canonical and hreflang links.
-const toAbsolute = (path: string) => new URL(path, Astro.site).href;
-
 // Canonical: the one official URL of this page, so that variants (query
-// string, workers.dev copy…) are not indexed as duplicates.
-const canonical = localized ? toAbsolute(Astro.url.pathname) : undefined;
+// string, workers.dev copy…) are not indexed as duplicates. Search engines
+// ignore relative URLs here and in the hreflang links, hence absoluteUrl().
+const canonical = localized ? absoluteUrl(Astro.url.pathname) : undefined;
 
 // hreflang: every language version of this page, the current one included.
 // x-default is the version for visitors whose language we do not offer: the
@@ -46,11 +45,11 @@ const alternates = localized
   ? [
       ...langs.map((code) => ({
         hreflang: code,
-        href: toAbsolute(localizePath(Astro.url.pathname, code)),
+        href: absoluteUrl(localizePath(Astro.url.pathname, code)),
       })),
       {
         hreflang: 'x-default',
-        href: toAbsolute(localizePath(Astro.url.pathname, defaultLang)),
+        href: absoluteUrl(localizePath(Astro.url.pathname, defaultLang)),
       },
     ]
   : [];
@@ -67,6 +66,9 @@ const alternates = localized
     {alternates.map(({ hreflang, href }) => (
       <link rel="alternate" hreflang={hreflang} href={href} />
     ))}
+    {/* Not on the 404 page: it has no address of its own to share. */}
+    {canonical && <OpenGraph lang={lang} title={title} description={description} url={canonical} />}
+    <link rel="sitemap" href="/sitemap-index.xml" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="icon" href="/favicon.ico" />
     <meta name="generator" content={Astro.generator} />

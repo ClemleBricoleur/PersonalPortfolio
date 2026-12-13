@@ -6,11 +6,13 @@ import type { InferGetStaticPropsType } from 'astro';
 import ContactLinks from '../../components/ContactLinks.astro';
 import DetailBody from '../../components/DetailBody.astro';
 import DetailHeader from '../../components/DetailHeader.astro';
+import JsonLd from '../../components/JsonLd.astro';
 import Prose from '../../components/Prose.astro';
 import { getLangStaticPaths } from '../../i18n/paths';
 import { useTranslations } from '../../i18n/ui';
 import DetailLayout from '../../layouts/DetailLayout.astro';
 import { getProse } from '../../lib/content';
+import { profilePageNode } from '../../lib/structured-data';
 
 export const getStaticPaths = getLangStaticPaths;
 
@@ -32,4 +34,5 @@ const { Content } = await getProse({ collection: 'pages', id: 'about' }, lang);
     </Prose>
   </DetailBody>
   <ContactLinks lang={lang} />
+  <JsonLd nodes={[profilePageNode(lang, Astro.url.pathname, t('about.intro'))]} />
 </DetailLayout>
