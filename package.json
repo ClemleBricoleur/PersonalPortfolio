@@ -27,6 +27,8 @@
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "react-globe.gl": "^2.38.0",
+    "satori": "^0.65.0",
+    "sharp": "^0.35.6",
     "three": "^0.187.0",
     "topojson-client": "^3.1.0",
     "world-atlas": "^2.0.2"
