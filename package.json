@@ -15,7 +15,8 @@
     "check": "astro check",
     "lint": "eslint .",
     "format": "prettier --write .",
-    "format:check": "prettier --check ."
+    "format:check": "prettier --check .",
+    "lhci": "lhci collect && lhci assert"
   },
   "dependencies": {
     "@astrojs/mdx": "^8.1.6",
@@ -36,6 +37,7 @@
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
     "@eslint/js": "^10.0.1",
+    "@lhci/cli": "^0.17.0",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
     "@types/three": "^0.187.0",

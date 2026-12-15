@@ -31,6 +31,20 @@ npm run dev
 | `npm run build`      | Build the static site to `dist/`                                 |
 | `npm run preview`    | Serve `dist/` locally                                            |
 | `npm run preview:cf` | Serve `dist/` locally with Cloudflare's routing (`wrangler dev`) |
+| `npm run lhci`       | Score `dist/` with Lighthouse (run `npm run build` first)        |
+
+## Quality checks
+
+GitHub Actions runs three jobs on every pull request ([`ci.yml`](.github/workflows/ci.yml)):
+
+- `quality`: types and content schemas, lint, formatting;
+- `build`: the static site;
+- `lighthouse`: scores six pages of that build with
+  [Lighthouse CI](https://github.com/GoogleChrome/lighthouse-ci), on a simulated phone.
+
+The median of three runs must reach 90 in performance, 100 in accessibility, and 95 in best
+practices and SEO ([`lighthouserc.json`](lighthouserc.json)). On the home page, performance and
+accessibility only raise a warning for now: its 3D globe is still too heavy to build on a phone.
 
 ## Deployment
 
