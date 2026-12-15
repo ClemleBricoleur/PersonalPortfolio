@@ -74,7 +74,7 @@ jobs:
       - name: Build the static site
         run: npm run build
 
-      # Keeps dist/ so a later job (Lighthouse CI) can test the exact build.
+      # Jobs share no disk: the lighthouse job gets dist/ through this artifact.
       - name: Upload dist/ as an artifact
         uses: actions/upload-artifact@v7
         with:
@@ -83,3 +83,40 @@ jobs:
           if-no-files-found: error
           # Short retention: the free plan only includes 500 MB of artifact storage.
           retention-days: 7
+
+  # Scores the built pages in Chrome, on a simulated mid-range phone, and fails
+  # when a score drops below its threshold (lighthouserc.json).
+  lighthouse:
+    # Waits for build, and is skipped if it fails: there would be nothing to test.
+    needs: build
+    runs-on: ubuntu-latest
+    # 6 pages, 3 runs each: scores vary from one run to the next, the median less so.
+    timeout-minutes: 15
+    steps:
+      # A new machine again: lighthouserc.json and the lockfile come from here.
+      - name: Check out the repository
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Set up Node.js from .nvmrc
+        uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      # The very files the build job produced, not a second build.
+      - name: Download dist/
+        uses: actions/download-artifact@v8
+        with:
+          name: dist
+          path: dist/
+
+      # autorun = collect (serve dist/, run Lighthouse), assert (compare with the
+      # thresholds), upload (publish the reports). The log links to each report:
+      # public, and deleted after a few days. Chrome comes with ubuntu-latest.
+      - name: Run Lighthouse CI
+        run: npx lhci autorun

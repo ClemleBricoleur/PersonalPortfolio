@@ -9,6 +9,9 @@ node_modules/
 # Wrangler local state and temporary files (wrangler dev)
 .wrangler/
 
+# Lighthouse CI reports (npm run lhci)
+.lighthouseci/
+
 # logs
 npm-debug.log*
 yarn-debug.log*
