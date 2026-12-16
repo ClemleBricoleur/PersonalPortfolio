@@ -90,7 +90,8 @@ jobs:
     # Waits for build, and is skipped if it fails: there would be nothing to test.
     needs: build
     runs-on: ubuntu-latest
-    # 6 pages, 3 runs each: scores vary from one run to the next, the median less so.
+    # 8 runs of 3 (6 pages on a phone, 2 on a desktop): scores vary from one run
+    # to the next, the median less so.
     timeout-minutes: 15
     steps:
       # A new machine again: lighthouserc.json and the lockfile come from here.
@@ -118,5 +119,17 @@ jobs:
       # autorun = collect (serve dist/, run Lighthouse), assert (compare with the
       # thresholds), upload (publish the reports). The log links to each report:
       # public, and deleted after a few days. Chrome comes with ubuntu-latest.
-      - name: Run Lighthouse CI
+      - name: Run Lighthouse CI (phone)
         run: npx lhci autorun
+
+      # On a phone, the globe of the home page only loads once scrolled into
+      # view, which Lighthouse never does. On a wide screen it is in view from
+      # the start: this second pass measures it, with the same thresholds.
+      # !cancelled(): runs even if the phone pass failed, so both reports exist.
+      - name: Run Lighthouse CI (desktop, home page)
+        if: ${{ !cancelled() }}
+        run: >-
+          npx lhci autorun
+          --collect.settings.preset=desktop
+          --collect.url=http://localhost/fr/
+          --collect.url=http://localhost/en/

@@ -11,22 +11,42 @@ import {
   AmbientLight,
   BufferAttribute,
   BufferGeometry,
+  CanvasTexture,
   DirectionalLight,
-  DoubleSide,
   LineBasicMaterial,
   LineSegments,
   MeshLambertMaterial,
+  SRGBColorSpace,
 } from 'three';
 import { cardId, isGlobePoint, type GlobeProps } from './data';
-import { borderSegments, land, prefersReducedMotion, spread } from './geo';
+import { borderSegments, coastDistance, drawLand, prefersReducedMotion, spread } from './geo';
 import styles from './globe.module.css';
 import { $activePlace, pointHandlers } from './store';
 import { useMediaQuery } from './useMediaQuery';
 
 /** Distance of the camera, in globe radii above the surface: the globe fills ~85% of the frame. */
 const ALTITUDE = 1.7;
-/** Smallest distance between the centers of two points, in CSS pixels. */
-const GAP = 24;
+/**
+ * Smallest distance between the centers of two targets, in CSS pixels: the
+ * width of a link (2rem, see globe.module.css). Two links can then overlap
+ * by a corner at most, and each keeps more than 24 × 24 px of its own. At
+ * 24 px apart, two 32 px links covered each other too much (WCAG 2.5.8).
+ * The targets are invisible: they move as far as needed.
+ */
+const GAP = 32;
+/**
+ * Smallest distance between the centers of two dots, in CSS pixels: the
+ * width of a dot with its ring (0.75rem + 2 × 2 px, see globe.module.css).
+ * Two dots then touch at most, if the coast leaves them room (COAST_SHARE).
+ */
+const DOT_GAP = 16;
+/**
+ * How far a dot may move toward the nearest coast, as a share of the way:
+ * its center stays on land, with a margin. Nantes is 52 km from the coast of
+ * the map, so its dot moves 39 km at most; Le Mans, 152 km from it, takes
+ * the rest of the gap.
+ */
+const COAST_SHARE = 0.75;
 /**
  * Speed of the idle rotation, in the unit of three.js's OrbitControls: 2 is
  * one turn in 30 seconds, so 0.6 is one turn in 100 seconds. Slow enough to
@@ -47,9 +67,19 @@ const SUN_DIRECTION = [-0.6, 0.5, 0.62] as const;
  */
 const AMBIENT = 0.6;
 const SUN = 0.5;
-/** Heights above the surface, in globe radii: the borders lie on the land. */
-const LAND_ALTITUDE = 0.004;
+/**
+ * Height of the borders above the sphere, in globe radii: just enough for
+ * the graphics card never to hide a line behind the surface it lies on.
+ */
 const BORDER_ALTITUDE = 0.005;
+/**
+ * Size of the map painted on the sphere, in pixels (twice as wide as tall,
+ * see drawLand()). Sharp enough for a 32rem globe on a 2× screen; it takes
+ * about 11 MB of graphics memory (4 bytes a pixel, plus smaller copies the
+ * card uses at a distance).
+ */
+const MAP_WIDTH = 2048;
+const MAP_HEIGHT = 1024;
 
 /** The colors of the scene, read from the design tokens. */
 interface Palette {
@@ -98,14 +128,29 @@ function readPalette(): Palette {
   return palette;
 }
 
-// Accessors that never change, defined once. react-globe.gl redraws a layer
-// whenever one of its props changes identity: a new arrow function at each
-// render would rebuild the land and the points again and again.
-// No color means "do not build it": the land is a flat cap, with no sides
-// (walls down to the sea) and no outline. A transparent color would still
-// build the sides and draw them, invisible, 124 times per frame.
-const noSides = () => '';
-const noStroke = () => false;
+/**
+ * The map of the sea and the land, as a texture: a picture that three.js
+ * wraps around the sphere. Drawn once, then sent to the graphics card.
+ */
+function mapTexture(colors: { sea: string; land: string }): CanvasTexture {
+  const canvas = document.createElement('canvas');
+  canvas.width = MAP_WIDTH;
+  canvas.height = MAP_HEIGHT;
+  const context = canvas.getContext('2d');
+  if (context) drawLand(context, colors);
+  const texture = new CanvasTexture(canvas);
+  // The canvas holds colors as the screen shows them (sRGB). Without this,
+  // three.js would read them as linear values and the map would look washed out.
+  texture.colorSpace = SRGBColorSpace;
+  // Near the edge of the disc, the map is seen at a grazing angle. Anisotropic
+  // filtering keeps it sharp there (three.js lowers 8 to what the card allows).
+  texture.anisotropy = 8;
+  return texture;
+}
+
+// An accessor that never changes, defined once. react-globe.gl redraws a
+// layer whenever one of its props changes identity: a new arrow function at
+// each render would rebuild the points again and again.
 /** The library tells which points are behind the globe: hide them with CSS. */
 const markBehind = (element: HTMLElement, isVisible: boolean) =>
   element.toggleAttribute('data-behind', !isVisible);
@@ -174,11 +219,81 @@ export default function WebGLGlobeScene({ data, labels }: GlobeProps) {
     return () => observer.disconnect();
   }, []);
 
+  // How far each dot may move from its city, in degrees of arc. The map never
+  // changes: measured once.
+  const reach = useMemo(
+    () => data.points.map((point) => coastDistance(point.lng, point.lat) * COAST_SHARE),
+    [data.points],
+  );
+
+  // Spreads the places that overlap on screen (Le Mans and Nantes), twice
+  // over: the links, invisible 32 px circles, until they are 32 px apart
+  // (GAP); the dots, a little, each within its room (DOT_GAP). The CSS places
+  // each dot inside its moved link (globe.module.css).
+  const spreadPoints = useCallback(() => {
+    const globe = globeRef.current;
+    const links = linksRef.current;
+    if (!globe || links.size === 0) return;
+    const projected = data.points.map((point, i) => {
+      const at = globe.getScreenCoords(point.lat, point.lng);
+      // The room of the dot, in pixels: what its reach covers on screen now,
+      // toward the north and toward the east. The shorter of the two: near
+      // the edge of the disc, the globe squeezes the map in one direction.
+      const degrees = reach[i] ?? 0;
+      const north = globe.getScreenCoords(point.lat + degrees, point.lng);
+      const east = globe.getScreenCoords(
+        point.lat,
+        point.lng + degrees / Math.cos((point.lat * Math.PI) / 180),
+      );
+      return {
+        ...at,
+        visible: !links.get(point.id)?.parentElement?.hasAttribute('data-behind'),
+        room: Math.min(
+          Math.hypot(north.x - at.x, north.y - at.y),
+          Math.hypot(east.x - at.x, east.y - at.y),
+        ),
+      };
+    });
+    const targets = spread(
+      projected.map(({ x, y, visible }) => ({ x, y, visible })),
+      GAP,
+    );
+    const dots = spread(projected, DOT_GAP);
+    data.points.forEach((point, i) => {
+      const link = links.get(point.id);
+      const [from, target, dot] = [projected[i], targets[i], dots[i]];
+      if (!link || !from || !target || !dot) return;
+      // Written at every frame: only touch the style when a value changes.
+      for (const [name, value] of [
+        ['--hit-x', `${target.x - from.x}px`],
+        ['--hit-y', `${target.y - from.y}px`],
+        ['--dot-x', `${dot.x - from.x}px`],
+        ['--dot-y', `${dot.y - from.y}px`],
+      ] as const) {
+        if (link.style.getPropertyValue(name) !== value) link.style.setProperty(name, value);
+      }
+    });
+  }, [data.points, reach]);
+
   useEffect(() => {
     const globe = ready ? globeRef.current : undefined;
-    if (onScreen) globe?.resumeAnimation();
-    else globe?.pauseAnimation();
-  }, [ready, onScreen]);
+    if (!globe) return;
+    if (onScreen) {
+      globe.resumeAnimation();
+      return;
+    }
+    // Off screen: let the library draw one more frame first. It places the
+    // points as it draws, and a globe built off screen may not have drawn
+    // any yet. Its frame was requested before this one, so it runs first.
+    // Then stop, and spread the points once: the camera no longer moves.
+    // A tool that checks the page without scrolling (Lighthouse) finds them
+    // where a visitor would.
+    const request = requestAnimationFrame(() => {
+      globe.pauseAnimation();
+      spreadPoints();
+    });
+    return () => cancelAnimationFrame(request);
+  }, [ready, onScreen, spreadPoints]);
 
   useEffect(() => {
     const controls = ready ? globeRef.current?.controls() : undefined;
@@ -208,44 +323,27 @@ export default function WebGLGlobeScene({ data, labels }: GlobeProps) {
     [data.points],
   );
 
-  // Spread the points that overlap on screen (Le Mans and Nantes), at every
-  // frame, since the camera can move at any time. Each link is shifted from
-  // the spot where the library placed it. Off screen, nothing to do.
+  // On screen, spread the points at every frame: the camera can move at any
+  // time. Off screen, the pause effect above spreads them once.
   useEffect(() => {
     if (!onScreen) return;
     let request = 0;
     const tick = () => {
-      const globe = globeRef.current;
-      const links = linksRef.current;
-      if (globe && links.size > 0) {
-        const projected = data.points.map((point) => ({
-          ...globe.getScreenCoords(point.lat, point.lng),
-          visible: !links.get(point.id)?.parentElement?.hasAttribute('data-behind'),
-        }));
-        spread(projected, GAP).forEach((moved, i) => {
-          const point = data.points[i];
-          const from = projected[i];
-          const link = point && links.get(point.id);
-          if (!link || !from) return;
-          const offset = `${moved.x - from.x}px ${moved.y - from.y}px`;
-          if (link.style.translate !== offset) link.style.translate = offset;
-        });
-      }
+      spreadPoints();
       request = requestAnimationFrame(tick);
     };
     request = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(request);
-  }, [data.points, onScreen]);
+  }, [onScreen, spreadPoints]);
 
-  // Matte materials, which the lights shade: darker as the surface turns
-  // away from the sun. The library draws the land unlit by default, which
-  // would look flat on a shaded sea, so the land gets one too. New materials
-  // only when a color changes (theme switch).
-  const seaMaterial = useMemo(() => new MeshLambertMaterial({ color: palette.sea }), [palette.sea]);
-  const landMaterial = useMemo(
-    () => new MeshLambertMaterial({ color: palette.land, side: DoubleSide }),
-    [palette.land],
+  // The map, painted on a matte material that the lights shade: darker as
+  // the surface turns away from the sun. Drawn again only when a color
+  // changes (theme switch).
+  const map = useMemo(
+    () => mapTexture({ sea: palette.sea, land: palette.land }),
+    [palette.sea, palette.land],
   );
+  const globeMaterial = useMemo(() => new MeshLambertMaterial({ map }), [map]);
   // Lines are not shaded: the border's translucency lets the shade of the
   // land show through it.
   const borderMaterial = useMemo(
@@ -257,9 +355,10 @@ export default function WebGLGlobeScene({ data, labels }: GlobeProps) {
       }),
     [palette.border, palette.borderOpacity],
   );
-  // A material holds memory on the graphics card until it is disposed of.
-  useEffect(() => () => seaMaterial.dispose(), [seaMaterial]);
-  useEffect(() => () => landMaterial.dispose(), [landMaterial]);
+  // A material or a texture holds memory on the graphics card until it is
+  // disposed of. Disposing of a material leaves its texture alone.
+  useEffect(() => () => map.dispose(), [map]);
+  useEffect(() => () => globeMaterial.dispose(), [globeMaterial]);
   useEffect(() => () => borderMaterial.dispose(), [borderMaterial]);
   // The borders are not a prop of <Globe>: hand the new material to them.
   useEffect(() => {
@@ -333,7 +432,7 @@ export default function WebGLGlobeScene({ data, labels }: GlobeProps) {
     // The borders. The library's paths layer would make one object per line,
     // 159 of them, each drawn separately at every frame: we draw them as one
     // (see borderSegments()). getCoords() places a point the way the library
-    // does, so the borders sit exactly on its land.
+    // places its map, so the borders sit exactly on the painted land.
     const positions = borderSegments((lng, lat) => globe.getCoords(lat, lng, BORDER_ALTITUDE));
     const geometry = new BufferGeometry().setAttribute(
       'position',
@@ -362,17 +461,17 @@ export default function WebGLGlobeScene({ data, labels }: GlobeProps) {
         {size > 0 && (
           <Globe
             ref={globeRef}
+            // No entrance: by default, the scene grows from a dot while
+            // spinning a full turn (1.2 s), whatever the visitor's motion
+            // settings. Paused in the middle (built off screen), it stayed a
+            // dot, with every point piled at its center.
+            animateIn={false}
             width={size}
             height={size}
             backgroundColor="rgba(0, 0, 0, 0)"
-            globeMaterial={seaMaterial}
+            globeMaterial={globeMaterial}
             atmosphereColor={palette.glow}
             atmosphereAltitude={0.12}
-            polygonsData={land.features}
-            polygonCapMaterial={landMaterial}
-            polygonSideColor={noSides}
-            polygonStrokeColor={noStroke}
-            polygonAltitude={LAND_ALTITUDE}
             arcsData={data.arcs}
             arcColor={arcColor}
             arcStroke={0.5}

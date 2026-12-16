@@ -72,9 +72,14 @@ const cards = await Promise.all(
     <p class="hint">{t('home.placesHint')}</p>
 
     <div class="frame" data-globe-frame>
-      {/* rootMargin: start loading 200 px before the globe is on screen. */}
+      {/* Load the globe once its top is 100 px up the screen (a negative
+          bottom margin). Building the 3D scene blocks the page for a moment:
+          on a phone, where the globe starts below the first screen, the CV
+          and profile links of the hero stay responsive, and a visitor who
+          never scrolls never downloads it. On a wide screen, it is in view
+          from the start and loads at once. */}
       <WebGLGlobe
-        client:visible={{ rootMargin: '200px' }}
+        client:visible={{ rootMargin: '0px 0px -100px 0px' }}
         data={data}
         labels={{ pause: t('globe.pause'), resume: t('globe.resume') }}
       />

@@ -40,11 +40,11 @@ GitHub Actions runs three jobs on every pull request ([`ci.yml`](.github/workflo
 - `quality`: types and content schemas, lint, formatting;
 - `build`: the static site;
 - `lighthouse`: scores six pages of that build with
-  [Lighthouse CI](https://github.com/GoogleChrome/lighthouse-ci), on a simulated phone.
+  [Lighthouse CI](https://github.com/GoogleChrome/lighthouse-ci) on a simulated phone, then the
+  home page on a desktop screen, where its 3D globe is in view from the start.
 
 The median of three runs must reach 90 in performance, 100 in accessibility, and 95 in best
-practices and SEO ([`lighthouserc.json`](lighthouserc.json)). On the home page, performance and
-accessibility only raise a warning for now: its 3D globe is still too heavy to build on a phone.
+practices and SEO ([`lighthouserc.json`](lighthouserc.json)).
 
 ## Deployment
 

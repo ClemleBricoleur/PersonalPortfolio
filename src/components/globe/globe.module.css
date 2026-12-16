@@ -32,25 +32,43 @@
 
 /* --- Points ----------------------------------------------------------------- */
 
-/* The link: a 32 px circle around a 12 px dot, so the target is larger than
-   the 24 px WCAG 2.2 asks for (2.5.8). Round, so the focus ring is too. */
+/* The link: an invisible 32 px circle around a 12 px dot, so the target is
+   larger than the 24 px WCAG 2.2 asks for (2.5.8).
+   Two places close together (Le Mans and Nantes) would get targets that
+   cover each other: the script moves each target apart by --hit-x and
+   --hit-y, and each dot by --dot-x and --dot-y, much less: just enough for
+   two dots not to overlap, never as far as the sea (see spreadPoints()). */
 .point {
   display: grid;
   place-items: center;
   inline-size: 2rem;
   block-size: 2rem;
   border-radius: var(--radius-full);
+  translate: var(--hit-x, 0px) var(--hit-y, 0px);
   pointer-events: auto; /* the library's layer turns pointer events off */
   transition: opacity var(--duration-fast) var(--ease-out);
 }
 
-/* The dot and its pulse ring share the center of the link. */
+/* The dot and its pulse ring share the center of the link, then move from
+   there to their own spot: the link's move undone, the dot's own done. */
 .dot,
 .point::before {
   grid-area: 1 / 1;
   inline-size: 0.75rem;
   block-size: 0.75rem;
   border-radius: var(--radius-full);
+  translate: calc(var(--dot-x, 0px) - var(--hit-x, 0px)) calc(var(--dot-y, 0px) - var(--hit-y, 0px));
+}
+
+/* The focus ring goes around the dot, near its city, rather than around the
+   moved target. Same color and width as everywhere else (global.css). */
+.point:focus-visible {
+  outline: none;
+}
+
+.point:focus-visible .dot {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 4px;
 }
 
 .dot {
